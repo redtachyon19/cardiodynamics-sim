@@ -22,6 +22,21 @@ async function at(p: Page, x: number, y: number, L = 51.2) {
   return { px: q.px + (x - q.mx) * s, py: q.py - (y - q.my) * s };
 }
 
+/** Share of screenshot pixels that differ clearly from the page colour #0B1018. */
+const drawnFraction = (p: Page, png: Buffer) => p.evaluate(async (b64) => {
+  const image = new Image();
+  image.src = `data:image/png;base64,${b64}`;
+  await image.decode();
+  const canvas = new OffscreenCanvas(image.width, image.height);
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(image, 0, 0);
+  const { data } = ctx.getImageData(0, 0, image.width, image.height);
+  let drawn = 0;
+  for (let i = 0; i < data.length; i += 4)
+    if (Math.abs(data[i] - 11) + Math.abs(data[i + 1] - 16) + Math.abs(data[i + 2] - 24) > 24) drawn++;
+  return drawn / (data.length / 4);
+}, png.toString('base64'));
+
 test.beforeEach(async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -136,7 +151,7 @@ test('fields, 3D surface and stored frames', async ({ page }) => {
   await page.getByRole('radio', { name: '3D', exact: true }).click();
   await page.waitForTimeout(300);
   const surface = await page.getByRole('application', { name: /Height surface/ }).screenshot();
-  expect(surface.length).toBeGreaterThan(20_000); // a blank canvas compresses to a few kB
+  expect(await drawnFraction(page, surface)).toBeGreaterThan(0.1);
   await page.getByRole('radio', { name: 'Excitation', exact: true }).click();
   const t = await time(page);
   await page.locator('.scrub input').evaluate((el: HTMLInputElement) => {
