@@ -1,0 +1,378 @@
+{
+ "solverVersion": "1.0.0",
+ "presets": [
+  {
+   "id": "planar",
+   "name": "Planar wave",
+   "verified": true,
+   "observed": "One wave reached A then B (first delay 16.09); 100.0% of tissue activated; at rest again at t = 80.",
+   "dt": 0.005,
+   "grid": "256 x 256",
+   "tEnd": 80,
+   "activatedFraction": 1,
+   "planarEstimateAB": 1.579,
+   "probes": [
+    {
+     "id": "A",
+     "activations": [
+      7.52
+     ],
+     "modelAPD90": [
+      25.875
+     ]
+    },
+    {
+     "id": "B",
+     "activations": [
+      23.608
+     ],
+     "modelAPD90": [
+      25.87
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paced",
+   "name": "Paced tissue",
+   "verified": true,
+   "observed": "6 of 6 pulses reached A then B (first delay 16.30); 100.0% of tissue activated; at rest again at t = 320.",
+   "dt": 0.01,
+   "grid": "192 x 192",
+   "tEnd": 320,
+   "activatedFraction": 1,
+   "planarEstimateAB": 1.571,
+   "probes": [
+    {
+     "id": "A",
+     "activations": [
+      7.663,
+      58.023,
+      107.934,
+      157.946,
+      207.944,
+      257.944
+     ],
+     "modelAPD90": [
+      25.885,
+      19.415,
+      20.494,
+      20.341,
+      20.363,
+      20.36
+     ]
+    },
+    {
+     "id": "B",
+     "activations": [
+      23.959,
+      75.123,
+      124.857,
+      174.89,
+      224.885,
+      274.886
+     ],
+     "modelAPD90": [
+      25.881,
+      19.574,
+      20.435,
+      20.349,
+      20.356,
+      20.356
+     ]
+    }
+   ]
+  },
+  {
+   "id": "premature",
+   "name": "Premature pulse",
+   "verified": true,
+   "observed": "Second pulse blocked: 1 activation at A and 1 at B for 2 pulses.",
+   "dt": 0.01,
+   "grid": "192 x 192",
+   "tEnd": 100,
+   "activatedFraction": 1,
+   "planarEstimateAB": 1.571,
+   "probes": [
+    {
+     "id": "A",
+     "activations": [
+      7.663
+     ],
+     "modelAPD90": [
+      25.885
+     ]
+    },
+    {
+     "id": "B",
+     "activations": [
+      23.959
+     ],
+     "modelAPD90": [
+      25.881
+     ]
+    }
+   ]
+  },
+  {
+   "id": "obstacle",
+   "name": "Insulating obstacle",
+   "verified": true,
+   "observed": "One wave reached A then B (first delay 21.69); 100.0% of tissue activated; at rest again at t = 80.",
+   "dt": 0.005,
+   "grid": "256 x 256",
+   "tEnd": 80,
+   "activatedFraction": 1,
+   "planarEstimateAB": null,
+   "probes": [
+    {
+     "id": "A",
+     "activations": [
+      4.479
+     ],
+     "modelAPD90": [
+      25.945
+     ]
+    },
+    {
+     "id": "B",
+     "activations": [
+      26.168
+     ],
+     "modelAPD90": [
+      25.474
+     ]
+    }
+   ]
+  },
+  {
+   "id": "slow-region",
+   "name": "Low-coupling region",
+   "verified": true,
+   "observed": "One wave reached A then B (first delay 25.57); 100.0% of tissue activated; at rest again at t = 80.",
+   "dt": 0.005,
+   "grid": "256 x 256",
+   "tEnd": 80,
+   "activatedFraction": 1,
+   "planarEstimateAB": null,
+   "probes": [
+    {
+     "id": "A",
+     "activations": [
+      4.479
+     ],
+     "modelAPD90": [
+      25.945
+     ]
+    },
+    {
+     "id": "B",
+     "activations": [
+      30.045
+     ],
+     "modelAPD90": [
+      25.251
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spiral",
+   "name": "Spiral reentry",
+   "verified": true,
+   "observed": "Sustained for 252 time units after the last stimulus: every point on a surrounding circle activated at least 9 times, in angular order, with period 25.9.",
+   "dt": 0.01,
+   "grid": "256 x 256",
+   "tEnd": 300,
+   "activatedFraction": 1,
+   "probes": [
+    {
+     "id": "A",
+     "activations": [
+      9.51,
+      47.354,
+      90.037,
+      119.972,
+      146.223,
+      172.197,
+      197.609,
+      223.313,
+      249.204,
+      275.12
+     ],
+     "modelAPD90": [
+      25.875,
+      19.645,
+      19.039,
+      14.402,
+      15.149,
+      14.502,
+      14.559,
+      14.716,
+      14.723,
+      14.737
+     ]
+    },
+    {
+     "id": "B",
+     "activations": [
+      37.996,
+      79.768,
+      106.492,
+      130.378,
+      155.896,
+      182.078,
+      208.2,
+      234.165,
+      259.975,
+      285.795
+     ],
+     "modelAPD90": [
+      25.875,
+      16.956,
+      13.658,
+      14.098,
+      14.873,
+      14.782,
+      14.804,
+      14.694,
+      14.668,
+      14.692
+     ]
+    }
+   ],
+   "observationWindow": [
+    48,
+    300
+   ],
+   "activationsPerRingPoint": [
+    9,
+    9,
+    9,
+    9,
+    10,
+    10,
+    10,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "meanPeriodLastCycles": 25.869,
+   "windingAroundRing": -1,
+   "minimumExcitedFraction": 0.215,
+   "fractionOfSamplesWithOneSingularity": 1,
+   "meanTip": [
+    36.47,
+    43.475
+   ]
+  },
+  {
+   "id": "pinned",
+   "name": "Circulation around an obstacle",
+   "verified": true,
+   "observed": "Sustained for 252 time units after the last stimulus: every point on a surrounding circle activated at least 5 times, in angular order, with period 44.2.",
+   "dt": 0.01,
+   "grid": "256 x 256",
+   "tEnd": 300,
+   "activatedFraction": 1,
+   "probes": [
+    {
+     "id": "A",
+     "activations": [
+      9.51,
+      47.354,
+      101.597,
+      145.702,
+      189.959,
+      234.197,
+      278.434
+     ],
+     "modelAPD90": [
+      25.875,
+      19.645,
+      21.007,
+      19.048,
+      19.526,
+      19.42,
+      19.443
+     ]
+    },
+    {
+     "id": "B",
+     "activations": [
+      37.995,
+      79.444,
+      123.467,
+      167.872,
+      212.07,
+      256.317
+     ],
+     "modelAPD90": [
+      25.875,
+      16.825,
+      19.895,
+      19.382,
+      19.442,
+      19.441
+     ]
+    }
+   ],
+   "observationWindow": [
+    48,
+    300
+   ],
+   "activationsPerRingPoint": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    5,
+    5,
+    5,
+    5,
+    5,
+    6
+   ],
+   "meanPeriodLastCycles": 44.244,
+   "windingAroundRing": -1,
+   "minimumExcitedFraction": 0.203,
+   "fractionOfSamplesWithOneSingularity": 0,
+   "meanTip": null
+  },
+  {
+   "id": "texture",
+   "name": "Seeded obstacle texture",
+   "verified": true,
+   "observed": "One wave reached A then B (first delay 28.71); 99.9% of tissue activated; at rest again at t = 80.",
+   "dt": 0.005,
+   "grid": "256 x 256",
+   "tEnd": 80,
+   "activatedFraction": 0.999,
+   "planarEstimateAB": null,
+   "probes": [
+    {
+     "id": "A",
+     "activations": [
+      4.479
+     ],
+     "modelAPD90": [
+      25.962
+     ]
+    },
+    {
+     "id": "B",
+     "activations": [
+      33.193
+     ],
+     "modelAPD90": [
+      25.562
+     ]
+    }
+   ]
+  }
+ ]
+}

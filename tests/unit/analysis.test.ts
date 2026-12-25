@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { crossing, detectActionPotentials } from '../../src/analysis/activation.ts';
-import { activatedFraction, excitedFraction, planarVelocity } from '../../src/analysis/metrics.ts';
+import { activatedFraction, excitedFraction, planarVelocity, uniformBetween } from '../../src/analysis/metrics.ts';
 import { TraceBuffer } from '../../src/analysis/traces.ts';
 import { findSingularities, wrapPhase, PHASE_CENTRE } from '../../src/analysis/phase.ts';
 
@@ -33,13 +33,23 @@ describe('action potential detection', () => {
 });
 
 describe('metrics', () => {
-  const o = { minDt: 0.1, maxDy: 0.5 };
+  const o = { minDt: 0.1, maxDy: 0.5, uniform: true };
   it('computes a signed planar velocity or explains why not', () => {
     expect(planarVelocity({ x: 1, y: 0, t: 2 }, { x: 5, y: 0, t: 4 }, o).value).toBe(2);
     expect(planarVelocity({ x: 5, y: 0, t: 2 }, { x: 1, y: 0, t: 4 }, o).value).toBe(-2);
     expect(planarVelocity({ x: 1, y: 0, t: null }, { x: 5, y: 0, t: 4 }, o).value).toBeNull();
     expect(planarVelocity({ x: 1, y: 0, t: 4 }, { x: 5, y: 0, t: 4 }, o).value).toBeNull();
     expect(planarVelocity({ x: 1, y: 0, t: 2 }, { x: 5, y: 3, t: 4 }, o).value).toBeNull();
+  });
+  it('refuses a planar speed across an obstacle or a coupling change', () => {
+    const g = { nx: 10, ny: 1, h: 1, n: 10 };
+    const D = new Float64Array(10).fill(1);
+    const [p, q] = [{ x: 1.5, y: 0.5 }, { x: 8.5, y: 0.5 }];
+    expect(uniformBetween(g, D, p, q)).toBe(true);
+    D[5] = 0.2;
+    expect(uniformBetween(g, D, p, q)).toBe(false);
+    expect(uniformBetween(g, D, p, { x: 4.5, y: 0.5 })).toBe(true);
+    expect(planarVelocity({ x: 1, y: 0, t: 2 }, { x: 5, y: 0, t: 4 }, { ...o, uniform: false }).value).toBeNull();
   });
   it('uses the active tissue count as denominator', () => {
     expect(excitedFraction([0.6, 0.6, 0.1, 0.9], Uint8Array.of(1, 1, 1, 0), 3, 0.5)).toBeCloseTo(2 / 3);

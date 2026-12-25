@@ -1,7 +1,7 @@
 /** Numerical studies shared by the test suite and scripts/validate.ts. */
 import { SimulationEngine } from '../../src/simulation/engine.ts';
 import { runCell } from '../../src/simulation/cell.ts';
-import { buildTissue, makeGrid, cellX, cellY } from '../../src/simulation/grid.ts';
+import { buildTissue, makeGrid, sampledPosition, cellX, cellY } from '../../src/simulation/grid.ts';
 import { buildConductance } from '../../src/simulation/diffusion.ts';
 import { BASELINE_PARAMS, type ExperimentConfig } from '../../src/simulation/types.ts';
 import { detectActionPotentials } from '../../src/analysis/activation.ts';
@@ -64,12 +64,17 @@ export function tissueReferenceError(maxDt: number) {
   return { dt: e.dt, u, v, rmsU: Math.sqrt(s2 / n) };
 }
 
+/** Distance in x between the cells sampled by probes A and B. */
+export const separation = (e: SimulationEngine): number => {
+  const [a, b] = e.probes.map((p) => sampledPosition(e.grid, p.x, p.y).x);
+  return b - a;
+};
+
 /** Probe pair speed and APD90 of a planar wave at a given resolution. */
 export function planarRun(h: number, maxDt: number) {
   const e = new SimulationEngine(stripConfig(h, maxDt));
   e.runTo(60);
   const tA = e.probeActivation('A')!, tB = e.probeActivation('B')!;
-  // Probe cells are offset from the nominal coordinate by h/2; the separation is exact.
   const ap = detectActionPotentials(e.traces.column(0), e.traces.column(3), 0.5)[0];
-  return { h, dt: e.dt, tA, tB, cv: 25.6 / (tB - tA), apd90: ap.apd90!, finalExcited: e.excitedFraction() };
+  return { h, dt: e.dt, tA, tB, cv: separation(e) / (tB - tA), apd90: ap.apd90!, finalExcited: e.excitedFraction() };
 }

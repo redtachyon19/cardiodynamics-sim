@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SimulationEngine } from '../../src/simulation/engine.ts';
 import { planarRun, tissueReferenceError } from '../../scripts/lib/studies.ts';
-import { smallConfig } from '../helpers.ts';
+import { smallConfig, stripConfig } from '../helpers.ts';
+import { locate, sampledPosition } from '../../src/simulation/grid.ts';
+import { planarVelocity } from '../../src/analysis/metrics.ts';
 import cable from '../../examples/results/cable_reference.json' with { type: 'json' };
 
 describe('reaction-diffusion', () => {
@@ -23,6 +25,15 @@ describe('reaction-diffusion', () => {
     expect(Math.abs(r.cv / cable.extrapolated.cv - 1)).toBeLessThan(0.01);
     expect(Math.abs(r.apd90 / cable.extrapolated.apd90 - 1)).toBeLessThan(0.01);
     expect(r.finalExcited).toBe(0);
+  });
+  it('measures speed between sampled positions, so probe placement within a cell does not matter', () => {
+    const e = new SimulationEngine(stripConfig(0.4, 0.01));
+    e.runTo(30);
+    const speed = (xa: number, xb: number) => {
+      const [a, b] = [xa, xb].map((x) => ({ ...sampledPosition(e.grid, x, 0.8), t: e.firstActivation[locate(e.grid, x, 0.8)] }));
+      return planarVelocity(a, b, { minDt: 0.1, maxDy: 0.1, uniform: true }).value!;
+    };
+    expect(speed(12.81, 38.79)).toBe(speed(13.19, 38.41));
   });
   it('changes speed by less than 1% between the two finest practical grids', () => {
     const a = planarRun(0.4, 0.005), b = planarRun(0.2, 0.005);

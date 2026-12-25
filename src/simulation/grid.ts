@@ -41,6 +41,12 @@ export function locate(g: Grid, x: number, y: number): number {
   return j * g.nx + i;
 }
 
+/** Centre of the cell containing (x, y): the position at which a probe really samples. */
+export function sampledPosition(g: Grid, x: number, y: number): { x: number; y: number } {
+  const c = locate(g, x, y);
+  return { x: cellX(g, c % g.nx), y: cellY(g, Math.floor(c / g.nx)) };
+}
+
 export function shapeContains(s: Shape, x: number, y: number): boolean {
   if (s.type === 'rect') return x >= s.x0 && x < s.x1 && y >= s.y0 && y < s.y1;
   const dx = (x - s.cx) / s.rx;

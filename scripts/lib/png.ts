@@ -1,0 +1,65 @@
+/** Minimal RGB PNG writer and field rasteriser for headless figures. */
+import { deflateSync, crc32 } from 'node:zlib';
+import { writeFileSync } from 'node:fs';
+import type { SimulationEngine } from '../../src/simulation/engine.ts';
+import { lut, type ColorMapName } from '../../src/visualization/colorMaps.ts';
+
+export interface Raster { w: number; h: number; rgb: Uint8Array }
+
+/** One frame of u at `size` pixels, bilinear in the data; hatched where there is no tissue. */
+export function rasterField(e: SimulationEngine, size: number, map: ColorMapName = 'mako'): Raster {
+  const { nx, ny } = e.grid;
+  const h = Math.round((size * ny) / nx);
+  const rgb = new Uint8Array(size * h * 3);
+  const table = lut(map);
+  for (let y = 0; y < h; y++) for (let x = 0; x < size; x++) {
+    const gx = Math.min(nx - 1, Math.max(0, ((x + 0.5) / size) * nx - 0.5));
+    const gy = Math.min(ny - 1, Math.max(0, ((h - y - 0.5) / h) * ny - 0.5));
+    const i = Math.min(nx - 2, Math.floor(gx)), j = Math.min(ny - 2, Math.floor(gy));
+    const fx = gx - i, fy = gy - j;
+    const c = j * nx + i;
+    const o = (y * size + x) * 3;
+    if (!e.tissue.mask[Math.round(gy) * nx + Math.round(gx)]) {
+      rgb.set((x + y) % 8 < 2 ? [65, 84, 106] : [28, 39, 51], o);
+      continue;
+    }
+    const u = (1 - fy) * ((1 - fx) * e.u[c] + fx * e.u[c + 1]) + fy * ((1 - fx) * e.u[c + nx] + fx * e.u[c + nx + 1]);
+    const k = Math.round(Math.min(1, Math.max(0, u)) * 255) * 4;
+    rgb.set([table[k], table[k + 1], table[k + 2]], o);
+  }
+  return { w: size, h, rgb };
+}
+
+/** Frames side by side with a gap. */
+export function montage(frames: Raster[], gap = 8): Raster {
+  const h = frames[0].h;
+  const w = frames.reduce((s, f) => s + f.w, 0) + gap * (frames.length - 1);
+  const rgb = new Uint8Array(w * h * 3);
+  for (let q = 0; q < rgb.length; q += 3) rgb.set([11, 16, 24], q);
+  let x0 = 0;
+  for (const f of frames) {
+    for (let y = 0; y < h; y++) rgb.set(f.rgb.subarray(y * f.w * 3, (y + 1) * f.w * 3), (y * w + x0) * 3);
+    x0 += f.w + gap;
+  }
+  return { w, h, rgb };
+}
+
+export function writePng(path: string, { w, h, rgb }: Raster): void {
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++) Buffer.from(rgb.buffer, y * w * 3, w * 3).copy(raw, y * (w * 3 + 1) + 1);
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr.set([8, 2, 0, 0, 0], 8);
+  writeFileSync(path, Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
+  ]));
+}

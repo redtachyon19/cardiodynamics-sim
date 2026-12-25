@@ -18,7 +18,7 @@ export function smallConfig(o: Partial<ExperimentConfig> = {}): ExperimentConfig
 
 /** Planar wave in a strip: identical physics to the full sheet, far fewer cells. */
 export function stripConfig(h: number, maxDt: number, o: Partial<ExperimentConfig> = {}): ExperimentConfig {
-  const ny = 8;
+  const ny = Math.max(8, Math.ceil(1.6 / h)); // at least 1.6 wide
   return {
     ...presetById('planar'),
     domain: { Lx: 51.2, Ly: ny * h },
