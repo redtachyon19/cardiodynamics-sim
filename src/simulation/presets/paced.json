@@ -1,0 +1,75 @@
+{
+  "schema": "cardiac-dynamics-lab/experiment",
+  "schemaVersion": 1,
+  "id": "paced",
+  "name": "Paced tissue",
+  "summary": "Six pulses, 50 model-time units apart, from the same strip. Each one propagates; later beats are shorter than the first.",
+  "model": {
+    "name": "aliev-panfilov",
+    "k": 8,
+    "a": 0.1,
+    "epsilon0": 0.01,
+    "mu1": 0.2,
+    "mu2": 0.3
+  },
+  "domain": {
+    "Lx": 51.2,
+    "Ly": 51.2
+  },
+  "grid": {
+    "nx": 192,
+    "ny": 192
+  },
+  "D": 1,
+  "regions": [],
+  "texture": null,
+  "stimuli": [
+    {
+      "id": "S1",
+      "shape": {
+        "type": "rect",
+        "x0": 0,
+        "y0": 0,
+        "x1": 2,
+        "y1": 51.2
+      },
+      "amplitude": 1.2,
+      "start": 0,
+      "duration": 1,
+      "period": 50,
+      "count": 6
+    }
+  ],
+  "time": {
+    "maxDt": 0.01,
+    "sampleInterval": 0.1,
+    "tEnd": 320
+  },
+  "probes": [
+    {
+      "id": "A",
+      "x": 12.8,
+      "y": 25.6
+    },
+    {
+      "id": "B",
+      "x": 38.4,
+      "y": 25.6
+    }
+  ],
+  "lead": {
+    "a": {
+      "x": 5,
+      "y": 25.6,
+      "z": 8
+    },
+    "b": {
+      "x": 46.2,
+      "y": 25.6,
+      "z": 8
+    }
+  },
+  "analysis": {
+    "threshold": 0.5
+  }
+}
