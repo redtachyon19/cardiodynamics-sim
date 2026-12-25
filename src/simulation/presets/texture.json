@@ -1,0 +1,85 @@
+{
+  "schema": "cardiac-dynamics-lab/experiment",
+  "schemaVersion": 1,
+  "id": "texture",
+  "name": "Seeded obstacle texture",
+  "summary": "Randomly placed non-conducting discs (seed 7, 45% nominal coverage) force the front through a maze.",
+  "model": {
+    "name": "aliev-panfilov",
+    "k": 8,
+    "a": 0.1,
+    "epsilon0": 0.01,
+    "mu1": 0.2,
+    "mu2": 0.3
+  },
+  "domain": {
+    "Lx": 51.2,
+    "Ly": 51.2
+  },
+  "grid": {
+    "nx": 256,
+    "ny": 256
+  },
+  "D": 1,
+  "regions": [],
+  "texture": {
+    "seed": 7,
+    "coverage": 0.45,
+    "radius": 1.2,
+    "kind": "insulator",
+    "within": {
+      "type": "rect",
+      "x0": 12,
+      "y0": 0,
+      "x1": 40,
+      "y1": 51.2
+    }
+  },
+  "stimuli": [
+    {
+      "id": "S1",
+      "shape": {
+        "type": "rect",
+        "x0": 0,
+        "y0": 0,
+        "x1": 2,
+        "y1": 51.2
+      },
+      "amplitude": 1.2,
+      "start": 0,
+      "duration": 1
+    }
+  ],
+  "time": {
+    "maxDt": 0.005,
+    "sampleInterval": 0.1,
+    "tEnd": 80
+  },
+  "probes": [
+    {
+      "id": "A",
+      "x": 8,
+      "y": 25.6
+    },
+    {
+      "id": "B",
+      "x": 44,
+      "y": 25.6
+    }
+  ],
+  "lead": {
+    "a": {
+      "x": 2.5,
+      "y": 25.6,
+      "z": 8
+    },
+    "b": {
+      "x": 48.7,
+      "y": 25.6,
+      "z": 8
+    }
+  },
+  "analysis": {
+    "threshold": 0.5
+  }
+}

@@ -1,0 +1,42 @@
+{
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "node": "v22.24.0",
+ "threads": 1,
+ "rows": [
+  {
+   "n": 128,
+   "dt": 0.005,
+   "stepsPerSecond": 4952.052984986118,
+   "modelTimePerSecond": 24.76026492493059,
+   "nsPerCellStep": 12.325222778320313
+  },
+  {
+   "n": 192,
+   "dt": 0.005,
+   "stepsPerSecond": 2133.0572824957867,
+   "modelTimePerSecond": 10.665286412478933,
+   "nsPerCellStep": 12.717303156233777
+  },
+  {
+   "n": 256,
+   "dt": 0.005,
+   "stepsPerSecond": 1194.3289844039605,
+   "modelTimePerSecond": 5.971644922019802,
+   "nsPerCellStep": 12.776035130818684
+  },
+  {
+   "n": 384,
+   "dt": 0.003448275862068966,
+   "stepsPerSecond": 547.4375273434047,
+   "modelTimePerSecond": 1.887715611528982,
+   "nsPerCellStep": 12.388051036047559
+  },
+  {
+   "n": 512,
+   "dt": 0.002,
+   "stepsPerSecond": 288.5707985801515,
+   "modelTimePerSecond": 0.577141597160303,
+   "nsPerCellStep": 13.219276809692353
+  }
+ ]
+}
