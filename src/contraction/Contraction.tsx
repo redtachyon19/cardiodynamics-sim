@@ -21,6 +21,10 @@ function client(autoRun: boolean, arg?: string): Client {
 
 export default function Contraction({ page, arg }: { page: string; arg?: string }) {
   const sim = client(page === 'simulation', arg);
+  useEffect(() => {
+    const chosen = EXPERIMENTS.find((e) => e.id === arg)?.id;
+    if (page === 'simulation' && chosen && sim.settings.experiment !== chosen) sim.start({ ...sim.settings, experiment: chosen }, wantsMotion());
+  }, [sim, page, arg]);
   useEffect(() => () => { if (sim.getView().state === 'running') sim.pause(); }, [sim, page]);
   return page === 'methods' ? <Suspense fallback={<p className="loading">Loading…</p>}><Methods /></Suspense> : <Simulation client={sim} />;
 }

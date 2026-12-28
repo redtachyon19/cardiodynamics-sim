@@ -174,7 +174,7 @@ function SideField({ config, side, t, tMax, field }: { config: ExperimentConfig;
       const r = config.regions.findLast((q) => q.kind === 'coupling' && q.shape.type === 'rect' && x >= q.shape.x0 && x < q.shape.x1 && y >= q.shape.y0 && y < q.shape.y1);
       return r?.D ?? config.D;
     });
-    const scale = scaleFor(field, 'ember', { tMax, Dmax: 1 });
+    const scale = scaleFor(field, { tMax, Dmax: 1 });
     image.current.paint({ u: side.u, v: side.u, activation: side.first, coupling: D }[field], side.mask, scale);
     const dpr = Math.min(2, devicePixelRatio);
     c.width = c.clientWidth * dpr;

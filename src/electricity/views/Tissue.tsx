@@ -12,7 +12,6 @@ import { ExperimentPicker, SpeedPick, Workspace } from '../../shared/Workspace.t
 import { Choice, NumberField, Reading, Readouts } from '../../shared/controls.tsx';
 import { fixed, percent } from '../../shared/format.ts';
 import { HOT, INK, PROBE_COLORS } from '../../shared/theme.ts';
-import type { ColorMapName } from '../../shared/colorMaps.ts';
 import type { FieldKind, Overlays } from '../rendering/fieldRenderer.ts';
 
 const TOOLS: [Tool, string, string][] = [
@@ -32,7 +31,7 @@ const LAYERS: [keyof Overlays, string][] = [
   ['electrodes', 'Lead electrodes'],
   ['stimuli', 'Stimulus footprints'],
 ];
-const FIELDS: [FieldKind | 'surface', string][] = [['u', 'Excitation'], ['v', 'Recovery'], ['activation', 'Activation'], ['coupling', 'Coupling'], ['surface', '3D']];
+const FIELDS: [FieldKind, string][] = [['u', 'Excitation'], ['v', 'Recovery'], ['activation', 'Activation'], ['coupling', 'Coupling']];
 const STATUS: Record<LabState['state'], string> = {
   loading: 'Preparing', paused: 'Paused', running: 'Running', finished: 'Finished', error: 'Stopped: numerical error',
 };
@@ -113,7 +112,9 @@ export function Tissue({ ctrl, s }: { ctrl: LabController; s: LabState }) {
       <div className="figure">
         <TissueView ctrl={ctrl} s={s} onGeometry={addRegion} />
         <div className="notes">
-          {!view.surface && view.field === 'u' && view.colorMap === 'ember' && (
+          <Choice label="View" value={view.surface ? '3d' : 'flat'} options={[['flat', 'Flat'], ['3d', '3D']] as const}
+            onChange={(v) => viewSettings.set(v === '3d' ? { surface: true, field: 'u' } : { surface: false })} />
+          {!view.surface && view.field === 'u' && (
             <ul className="key names">
               <li><i style={{ background: HOT }} />excited</li>
               <li><i style={{ background: '#235062' }} />recovering</li>
@@ -187,19 +188,13 @@ function More({ ctrl, s, config, running, dead, children }: { ctrl: LabControlle
         <SpeedPick value={s.speed} speeds={[1, 4, 8, 16]} onChange={(v) => ctrl.setSpeed(v)} />
       </section>
       <section className="choices">
-        <Choice label="Show" value={view.surface ? 'surface' : view.field} options={FIELDS}
-          onChange={(f) => viewSettings.set(f === 'surface' ? { surface: true } : { surface: false, field: f })} />
+        <Choice label="Show" value={view.field} options={FIELDS} onChange={(field) => viewSettings.set({ surface: false, field })} />
         <fieldset className="choice checks">
           <legend>Layers</legend>
           {LAYERS.map(([k, label]) => (
             <label key={k}><input type="checkbox" checked={view.overlays[k]} onChange={(e) => viewSettings.set({ overlays: { ...view.overlays, [k]: e.target.checked } })} />{label}</label>
           ))}
         </fieldset>
-        <label className="speed">Excitation colours
-          <select value={view.colorMap} onChange={(e) => viewSettings.set({ colorMap: e.target.value as ColorMapName })}>
-            {['ember', 'mako', 'viridis', 'cividis', 'magma'].map((m) => <option key={m}>{m}</option>)}
-          </select>
-        </label>
       </section>
       <Readouts items={[
         ['Activated', percent(s.activated), 'Share of tissue cells activated at least once'],

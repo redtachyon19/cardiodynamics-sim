@@ -6,6 +6,7 @@ import { detectActionPotentials } from '../analysis/activation.ts';
 import { NumberField } from '../../shared/controls.tsx';
 import { TraceChart } from '../../shared/TraceChart.tsx';
 import { fixed } from '../../shared/format.ts';
+import { M } from '../../shared/prose.tsx';
 import { INK, INK_2, LINE, LINE_2, PAGE, PROBE_COLORS, SANS } from '../../shared/theme.ts';
 
 const DT = 0.005;
@@ -75,7 +76,7 @@ export default function SingleCell() {
         <section className="plot">
           <header><h2>Phase plane</h2></header>
           <PhasePlane u={trace.u} v={trace.v} p={p} idx={idx} />
-          <p className="caption">Trajectory sampled every 0.1 model-time units. The nullclines follow from the equations: du/dt = 0 on v = −k(u − a)(u − 1) and u = 0; dv/dt = 0 on v = −ku(u − a − 1).</p>
+          <p className="caption">Trajectory sampled every 0.1 model-time units. The nullclines follow from the equations: <M>{'du/dt = 0'}</M> on <M>{'v = -k(u - a)(u - 1)'}</M> and <M>{'u = 0'}</M>; <M>{'dv/dt = 0'}</M> on <M>{'v = -ku(u - a - 1)'}</M>.</p>
         </section>
         <section className="plot">
           <header><h2>Recovery scan: APD90 of the second response</h2></header>

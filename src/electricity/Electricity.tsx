@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
-import { presetById } from './model/presets/index.ts';
+import { wantsMotion } from '../shared/simClient.ts';
+import { presetById, PRESETS } from './model/presets/index.ts';
 import { LabController } from './state/lab.ts';
 import { Tissue } from './views/Tissue.tsx';
 
@@ -14,7 +15,7 @@ function controller(page: string, arg?: string): LabController {
     shared = new LabController();
     let config = presetById('planar');
     try { if (arg) config = presetById(arg); } catch { }
-    shared.load(config, page === 'tissue' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    shared.load(config, page === 'tissue' && wantsMotion());
   }
   return shared;
 }
@@ -22,6 +23,7 @@ function controller(page: string, arg?: string): LabController {
 export default function Electricity({ page, arg }: { page: string; arg?: string }) {
   const ctrl = controller(page, arg);
   const s = useSyncExternalStore(ctrl.onState, ctrl.getState);
+  useEffect(() => { if (page === 'tissue' && arg && ctrl.getState().run?.config.id !== arg) { const p = PRESETS.find((q) => q.id === arg); if (p) ctrl.load(structuredClone(p), wantsMotion()); } }, [arg, page]);
   const pause = () => { if (ctrl.getState().state === 'running') ctrl.pause(); };
   useEffect(() => { if (page !== 'tissue') pause(); }, [page]);
   useEffect(() => pause, []);

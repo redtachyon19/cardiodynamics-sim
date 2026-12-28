@@ -20,6 +20,10 @@ function client(autoRun: boolean, arg?: string): Client {
 
 export default function BloodFlow({ page, arg }: { page: string; arg?: string }) {
   const sim = client(page === 'simulation', arg);
+  useEffect(() => {
+    const chosen = EXPERIMENTS.find((e) => e.id === arg)?.settings;
+    if (page === 'simulation' && chosen && sim.settings.experiment !== chosen.experiment) sim.start(chosen, wantsMotion());
+  }, [sim, page, arg]);
   useEffect(() => () => { if (sim.getView().state === 'running') sim.pause(); }, [sim, page]);
   return page === 'methods' ? <Suspense fallback={<p className="loading">Loading…</p>}><Methods /></Suspense> : <Simulation client={sim} />;
 }

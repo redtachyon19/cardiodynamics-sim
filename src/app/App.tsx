@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { Heart } from './Heart.tsx';
 import { Home } from './Home.tsx';
 import { parseRoute, SIMS } from './routes.ts';
 
@@ -22,7 +23,7 @@ export function App() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <header className="top">
         <a className="brand" href="#/">
-          Cardiodynamics Sim
+          <Heart />Cardiodynamics Sim
         </a>
         <nav className="sims" aria-label="Simulations">
           {SIMS.map((s) => <a key={s.id} href={`#/${s.id}`} aria-current={route.sim === s.id ? 'true' : undefined}>{s.name}</a>)}

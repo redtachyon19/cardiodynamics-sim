@@ -16,7 +16,7 @@ const run = async (p: Page, t: number, open = false) => {
 const SHOTS: Record<string, [string, (p: Page) => Promise<unknown>]> = {
   'electricity/images/tissue': ['electricity/tissue/spiral', (p) => run(p, 100)],
   'electricity/images/obstacle': ['electricity/tissue/obstacle', (p) => run(p, 21)],
-  'electricity/images/surface': ['electricity/tissue/spiral', async (p) => { await run(p, 90, true); await p.getByRole('radio', { name: '3D' }).click(); }],
+  'electricity/images/surface': ['electricity/tissue/spiral', async (p) => { await run(p, 90); await p.getByRole('radio', { name: '3D' }).click(); }],
   'electricity/images/single-cell': ['electricity/cell', (p) => p.locator('.verdict').waitFor()],
   'electricity/images/compare': ['electricity/compare', async (p) => { while (!(await p.locator('.compare-head .clock').innerText()).includes('80.0')) await p.waitForTimeout(100); }],
   'contraction/images/wave': ['contraction/simulation/wave', (p) => run(p, 140)],

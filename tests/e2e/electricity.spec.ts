@@ -131,11 +131,13 @@ test('fields, 3D surface and stored frames', async ({ page }) => {
   await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(5);
   await button(page, 'Pause').click();
-  for (const f of ['Recovery', 'Activation', 'Coupling', '3D', 'Excitation']) await page.getByRole('radio', { name: f, exact: true }).click();
+  for (const f of ['Recovery', 'Activation', 'Coupling', 'Excitation']) await page.getByRole('radio', { name: f, exact: true }).click();
+  await button(page, 'Less').click();
   await page.getByRole('radio', { name: '3D', exact: true }).click();
   await page.waitForTimeout(300);
   const surface = await page.getByRole('application', { name: /Height surface/ }).screenshot();
   expect(await drawnFraction(page, surface)).toBeGreaterThan(0.1);
+  await more(page);
   await page.getByRole('radio', { name: 'Excitation', exact: true }).click();
   const t = await time(page);
   await page.locator('.scrub input').evaluate((el: HTMLInputElement) => {

@@ -1,10 +1,23 @@
-import type { ReactNode } from 'react';
-import type { SimId } from './routes.ts';
+import { lazy, Suspense } from 'react';
 
-const SIMS: { id: SimId; title: string; question: string; equation: ReactNode }[] = [
-  { id: 'electricity', title: 'Electricity', question: 'How does the signal spread, and how does it get stuck in a spiral?', equation: <>∂u/∂t = D∇²u − ku(u − a)(u − 1) − uv</> },
-  { id: 'contraction', title: 'Contraction', question: 'How does the signal make muscle shorten, and why does timing matter?', equation: <>dT/dt = (T<sub>max</sub> u − T) / τ</> },
-  { id: 'blood-flow', title: 'Blood flow', question: 'What happens to blood when an artery gets narrower?', equation: <>∂u/∂t + (u·∇)u = −∇p + ν∇²u</> },
+const Formula = lazy(() => import('../shared/prose.tsx').then(({ M }) => ({ default: M })));
+
+const SIMS = [
+  {
+    link: 'electricity/tissue/spiral', image: 'electricity', title: 'Electricity', seen: 'A square of heart tissue. Red is firing, blue is recovering.',
+    question: 'How does the signal spread, and how does it get stuck in a spiral?',
+    tex: String.raw`\dfrac{\partial u}{\partial t} = D\,\nabla^2 u - k\,u\,(u - a)(u - 1) - u\,v`,
+  },
+  {
+    link: 'contraction/simulation/wave', image: 'contraction', title: 'Contraction', seen: 'A sheet of muscle, squeezed as the red signal passes.',
+    question: 'How does the signal make muscle shorten, and why does timing matter?',
+    tex: String.raw`\dfrac{dT}{dt} = \dfrac{T_{\max}\,u - T}{\tau}`,
+  },
+  {
+    link: 'blood-flow/simulation/severe', image: 'blood-flow', title: 'Blood flow', seen: 'A narrowed artery cut open. Red is fast, blue runs backwards.',
+    question: 'What happens to blood when an artery gets narrower?',
+    tex: String.raw`\dfrac{\partial \mathbf{u}}{\partial t} + (\mathbf{u}\cdot\nabla)\,\mathbf{u} = -\nabla p + \nu\,\nabla^2 \mathbf{u}`,
+  },
 ];
 
 export function Home() {
@@ -16,12 +29,13 @@ export function Home() {
       </header>
       <ul className="cards">
         {SIMS.map((s) => (
-          <li key={s.id} className={s.id}>
-            <a href={`#/${s.id}`}>
-              <span className="picture"><img src={`./home/${s.id}.svg`} alt="" /></span>
+          <li key={s.title}>
+            <a href={`#/${s.link}`}>
+              <img src={`./home/${s.image}.svg`} alt="" />
+              <p className="seen">{s.seen}</p>
               <h2>{s.title}</h2>
-              <p>{s.question}</p>
-              <small>{s.equation}</small>
+              <p className="question">{s.question}</p>
+              <div className="formula"><Suspense fallback={null}><Formula>{s.tex}</Formula></Suspense></div>
             </a>
           </li>
         ))}

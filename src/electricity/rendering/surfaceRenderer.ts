@@ -1,5 +1,5 @@
 import type { Grid } from '../model/grid.ts';
-import { lut, type ColorMapName } from '../../shared/colorMaps.ts';
+import { lut } from '../../shared/colorMaps.ts';
 
 const VERT = `#version 300 es
 precision highp float; precision highp sampler2D;
@@ -102,7 +102,7 @@ export class SurfaceRenderer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, g.nx, g.ny, 0, gl.RED, gl.FLOAT, Float32Array.from(mask));
   }
 
-  draw(u: Float32Array, map: ColorMapName, cam: Camera): void {
+  draw(u: Float32Array, cam: Camera): void {
     const { gl, grid: g } = this;
     if (!g) return;
     const { width, height } = gl.canvas;
@@ -120,7 +120,7 @@ export class SurfaceRenderer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, g.nx, g.ny, 0, gl.RED, gl.FLOAT, u);
     bind(1, this.maskTex, 'tissue');
     bind(2, this.mapTex, 'cmap');
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(lut(map).buffer));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(lut('ember').buffer));
     const m = Math.max(g.nx, g.ny);
     gl.uniform2f(loc('aspect'), g.nx / m, g.ny / m);
     gl.uniform2f(loc('size'), g.nx, g.ny);

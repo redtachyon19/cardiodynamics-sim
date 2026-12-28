@@ -41,6 +41,7 @@ input[type=range]::-moz-range-thumb { width: 5px; height: 14px; border: 0; borde
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 .app-full { height: 100vh; min-height: 660px; }
 .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 40px 0; flex: none; font-size: 16px; }
+.heart { height: 34px; width: auto; margin: -8px 10px -8px 0; vertical-align: middle; }
 .brand { color: var(--ink); text-decoration: none; font-weight: 600; margin-right: 20px; white-space: nowrap; }
 .top nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .top nav a { color: var(--ink2); text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
@@ -218,23 +219,20 @@ table.data small { display: block; color: var(--ink2); font-size: 13px; }
 .eq .katex-display > .katex { text-align: left; }
 .table-wrap { overflow-x: auto; }
 
-.home { padding: 32px 0 20px 40px; overflow: hidden; font-size: 17px; }
-.home header { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 60px; padding-right: 40px; }
+.home { width: 100%; max-width: 1520px; padding: 28px 40px 20px; font-size: 17px; }
+.home header { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 60px; }
 .home h1 { flex: 1 1 480px; font-size: 46px; line-height: 1.06; max-width: 16em; }
 .home header p { flex: 1 1 420px; max-width: 560px; color: var(--ink2); }
-.cards { display: grid; grid-template-columns: 43fr 37fr 48fr; gap: 0 clamp(40px, 6.5vw, 110px); margin-top: 26px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); margin-top: 30px; }
 .cards a { display: block; color: var(--ink); text-decoration: none; }
-.picture { display: flex; align-items: center; aspect-ratio: 1; margin-bottom: 20px; }
-.contraction .picture, .blood-flow .picture { aspect-ratio: auto; height: calc((100vw - 40px - 2 * clamp(40px, 6.5vw, 110px)) * 43 / 128); }
-.contraction { position: relative; }
-.contraction::before { content: 'drives'; position: absolute; right: calc(100% + 10px); top: calc((100vw - 40px - 2 * clamp(40px, 6.5vw, 110px)) * 43 / 256 - 23px); width: calc(clamp(40px, 6.5vw, 110px) - 24px); text-align: center; font-size: 15px; border-bottom: 1.5px solid; }
-.contraction::after { content: ''; position: absolute; right: calc(100% + 8px); top: calc((100vw - 40px - 2 * clamp(40px, 6.5vw, 110px)) * 43 / 256 - 5px); border: solid transparent; border-width: 5px 0 5px 11px; border-left-color: var(--ink); }
-.picture img { width: 100%; height: auto; display: block; }
+.cards img { width: 100%; height: auto; aspect-ratio: 440 / 400; display: block; }
+.cards a:hover img { outline: 2px solid var(--hot); }
+.cards .seen { margin: 8px 0 18px; font-size: 15px; color: var(--ink2); }
 .cards h2 { display: inline-block; font-size: 25px; border-bottom: 2px solid var(--hot); padding-bottom: 3px; }
 .cards a:hover h2 { color: var(--hot); }
-.cards p { margin: 10px 0 8px; max-width: 330px; }
-.cards small { font-size: 16px; color: var(--ink2); }
-.cards sub { line-height: 0; }
+.cards p { margin-top: 10px; }
+.cards .question { min-height: 2.8em; max-width: 24em; }
+.cards .formula { margin-top: 14px; min-height: 48px; font-size: clamp(14.5px, 1.25vw, 19px); white-space: nowrap; }
 
 @media (max-width: 1180px) {
   .top, .model-card { padding-inline: 24px; }
@@ -258,7 +256,8 @@ table.data small { display: block; color: var(--ink2); font-size: 13px; }
 }
 @media (max-width: 760px) {
   .top { padding: 12px 16px 0; gap: 2px 20px; }
-  .brand { flex-basis: 100%; }
+  .heart { height: 34px; width: auto; margin: -8px 10px -8px 0; vertical-align: middle; }
+.brand { flex-basis: 100%; }
   .top nav { gap: 0 20px; }
   .top .pages { margin: 0; gap: 0 16px; font-size: 15px; }
   .model-card { padding-inline: 16px; }
@@ -281,11 +280,7 @@ table.data small { display: block; color: var(--ink2); font-size: 13px; }
   .toc { position: static; }
   .prose h1 { font-size: 30px; }
   .home { padding: 20px 16px; }
-  .home header { padding: 0; }
   .home h1 { font-size: 36px; flex-basis: 100%; }
   .home header p { flex-basis: 100%; }
-  .cards { grid-template-columns: 1fr; gap: 44px; }
-  .picture, .contraction .picture, .blood-flow .picture { aspect-ratio: auto; height: auto; }
-  .contraction::before, .contraction::after { display: none; }
-  .blood-flow .picture { margin-right: -16px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 44px; }
 }

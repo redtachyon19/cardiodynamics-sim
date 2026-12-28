@@ -406,9 +406,9 @@ export function drawField(ctx: CanvasRenderingContext2D, width: number, height: 
   return L;
 }
 
-export function scaleFor(kind: FieldKind, uMap: ColorMapName, o: { tMax: number; Dmax: number }): Scale {
+export function scaleFor(kind: FieldKind, o: { tMax: number; Dmax: number }): Scale {
   switch (kind) {
-    case 'u': return { lo: 0, hi: 1, map: uMap, label: 'u (normalized)' };
+    case 'u': return { lo: 0, hi: 1, map: 'ember', label: 'u (normalized)' };
     case 'v': return { lo: 0, hi: 2.2, map: 'ice', label: 'v (dimensionless)' };
     case 'activation': return { lo: 0, hi: Math.max(1, o.tMax), map: 'ember', label: 't (model time)' };
     case 'coupling': return { lo: 0, hi: Math.max(0.1, o.Dmax), map: 'ice', label: 'D (length²/time)' };

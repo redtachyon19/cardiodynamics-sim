@@ -61,14 +61,14 @@ export function TissueView({ ctrl, s, onGeometry }: {
         if (!surface.current) surface.current = new SurfaceRenderer(g3);
         if (surfaceGrid.current !== run.mask) { surface.current.setGrid(run.grid, run.mask); surfaceGrid.current = run.mask; }
         if (g3.width !== Math.round(w * dpr) || g3.height !== Math.round(h * dpr)) { g3.width = Math.round(w * dpr); g3.height = Math.round(h * dpr); }
-        surface.current.draw(f.u, view.colorMap, camera.current);
+        surface.current.draw(f.u, camera.current);
       } catch (e) { setGlError((e as Error).message); }
       return;
     }
     if (!image.current || image.current.grid !== run.grid) image.current = new FieldImage(run.grid);
-    const scale = scaleFor(view.field, view.colorMap, { tMax: f.t, Dmax: run.Dmax });
+    const scale = scaleFor(view.field, { tMax: f.t, Dmax: run.Dmax });
     const data = { u: f.u, v: f.v, activation: f.first, coupling: run.D }[view.field];
-    image.current.paint(data, run.mask, scale, view.field === 'activation' ? f.t : Infinity, view.field === 'u' && view.colorMap === 'ember' ? f.v : undefined);
+    image.current.paint(data, run.mask, scale, view.field === 'activation' ? f.t : Infinity, view.field === 'u' ? f.v : undefined);
     const ctx = cv.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const all = [...run.config.stimuli, ...s.added];

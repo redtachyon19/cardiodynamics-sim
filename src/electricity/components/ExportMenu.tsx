@@ -10,7 +10,7 @@ export function fieldPng(ctrl: LabController): Promise<Blob | null> {
   const f = ctrl.frame();
   const { run, probes, lead } = ctrl.getState();
   if (!f || !run || !lead) return Promise.resolve(null);
-  const { field, colorMap, overlays } = viewSettings.get();
+  const { field, overlays } = viewSettings.get();
   const [w, h, head] = [920, 900, 64];
   const canvas = document.createElement('canvas');
   canvas.width = w * 2;
@@ -18,9 +18,9 @@ export function fieldPng(ctrl: LabController): Promise<Blob | null> {
   const ctx = canvas.getContext('2d')!;
   ctx.scale(2, 2);
   const image = new FieldImage(run.grid);
-  const scale = scaleFor(field, colorMap, { tMax: f.t, Dmax: run.Dmax });
+  const scale = scaleFor(field, { tMax: f.t, Dmax: run.Dmax });
   const data = { u: f.u, v: f.v, activation: f.first, coupling: run.D }[field];
-  image.paint(data, run.mask, scale, field === 'activation' ? f.t : Infinity, field === 'u' && colorMap === 'ember' ? f.v : undefined);
+  image.paint(data, run.mask, scale, field === 'activation' ? f.t : Infinity, field === 'u' ? f.v : undefined);
   ctx.translate(0, head);
   const L = drawField(ctx, w, h, {
     config: run.config, grid: run.grid, mask: run.mask, field, scale, image, overlays,
