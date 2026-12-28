@@ -34,6 +34,5 @@ export function lightness([r, g, b]: RGB): number {
   return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
 }
 
-export function gradient(name: ColorMapName): string {
-  return Array.from({ length: 9 }, (_, i) => css(name, i / 8)).join(', ');
-}
+export const gradientStops = (name: ColorMapName, end = 1): string[] => Array.from({ length: 9 }, (_, i) => css(name, (end * i) / 8));
+export const gradient = (name: ColorMapName): string => gradientStops(name).join(', ');

@@ -22,7 +22,7 @@ export interface RunInfo {
   Dmax: number;
 }
 
-export interface ProbeMetrics { id: string; activation: number | null; beats: number; last: ActionPotential | null }
+export interface ProbeMetrics { id: string; activation: number | null; beats: number; interval: number | null; last: ActionPotential | null }
 
 export interface LabState {
   run: RunInfo | null;
@@ -75,6 +75,7 @@ export class LabController {
   private resumeOnVisible = false;
   private autoRun = false;
   traces: number[][] = [];
+  tipPath: { t: number; x: number; y: number }[] = [];
   state: LabState = {
     run: null, state: 'loading', t: 0, tEnd: 0, steps: 0, excited: 0, activated: 0, uMin: 0, uMax: 0, tips: 0,
     probes: [], lead: null, metrics: [], velocity: { value: null }, events: [], added: [],
@@ -151,6 +152,11 @@ export class LabController {
     this.frameChanged();
   }
 
+  earlier(t: number, ages: number[]): Float32Array[] {
+    const near = ages.map((age) => this.history.reduce<Stored | null>((a, b) => (a && Math.abs(a.t - t + age) <= Math.abs(b.t - t + age) ? a : b), null));
+    return [...new Set(near.flatMap((f, i) => (f && Math.abs(f.t - t + ages[i]) < 1.5 ? [f.u] : [])))];
+  }
+
   frame(): DisplayFrame | null {
     const { live, replayFrame: r, state: { run } } = this;
     if (!live || !run) return null;
@@ -169,6 +175,7 @@ export class LabController {
       this.history = [];
       this.historyStep = m.config.time.tEnd / frames;
       this.live = null;
+      this.tipPath = [];
       this.traces = Array.from({ length: TRACE_COLUMNS }, () => []);
       this.set({
         run: { config: m.config, policy: m.policy, grid, mask: m.mask, D: m.D, Dmax: m.D.reduce((a, b) => Math.max(a, b), 0) },
@@ -195,6 +202,7 @@ export class LabController {
     for (let r = 0; r < m.traceRows.length; r += TRACE_COLUMNS)
       for (let k = 0; k < TRACE_COLUMNS; k++) this.traces[k].push(m.traceRows[r + k]);
 
+    if (m.singularities.length === 1 && m.t > (this.tipPath.at(-1)?.t ?? -1)) this.tipPath.push({ t: m.t, x: m.singularities[0].x, y: m.singularities[0].y });
     const lastStored = this.history.at(-1);
     if (!lastStored || m.t >= lastStored.t + this.historyStep) {
       this.history.push({ t: m.t, u: m.u.slice(), v: m.v.slice() });
@@ -218,7 +226,7 @@ export class LabController {
     const metrics = probes.map((p): ProbeMetrics => {
       const slot = 'ABCD'.indexOf(p.id);
       const aps = detectActionPotentials(this.traces[0], this.traces[3 + 2 * slot], th);
-      return { id: p.id, activation: m.probeActivation[slot], beats: aps.length, last: aps.findLast((a) => a.status === 'complete') ?? aps.at(-1) ?? null };
+      return { id: p.id, activation: m.probeActivation[slot], beats: aps.length, interval: aps.length > 1 ? aps.at(-1)!.tActivation - aps.at(-2)!.tActivation : null, last: aps.findLast((a) => a.status === 'complete') ?? aps.at(-1) ?? null };
     });
     const [a, b] = ['A', 'B'].map((id) => {
       const p = probes.find((q) => q.id === id);

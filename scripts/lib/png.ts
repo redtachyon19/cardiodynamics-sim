@@ -5,7 +5,7 @@ import { lut, type ColorMapName } from '../../src/shared/colorMaps.ts';
 
 export interface Raster { w: number; h: number; rgb: Uint8Array }
 
-export function rasterField(e: SimulationEngine, size: number, map: ColorMapName = 'mako'): Raster {
+export function rasterField(e: SimulationEngine, size: number, map: ColorMapName = 'ember'): Raster {
   const { nx, ny } = e.grid;
   const h = Math.round((size * ny) / nx);
   const rgb = new Uint8Array(size * h * 3);
@@ -18,32 +18,36 @@ export function rasterField(e: SimulationEngine, size: number, map: ColorMapName
     const c = j * nx + i;
     const o = (y * size + x) * 3;
     if (!e.tissue.mask[Math.round(gy) * nx + Math.round(gx)]) {
-      rgb.set((x + y) % 8 < 2 ? [65, 84, 106] : [28, 39, 51], o);
+      rgb.set((x + y) % 8 < 2 ? [90, 79, 75] : [23, 20, 19], o);
       continue;
     }
-    const u = (1 - fy) * ((1 - fx) * e.u[c] + fx * e.u[c + 1]) + fy * ((1 - fx) * e.u[c + nx] + fx * e.u[c + nx + 1]);
+    const at = (f: ArrayLike<number>) => (1 - fy) * ((1 - fx) * f[c] + fx * f[c + 1]) + fy * ((1 - fx) * f[c + nx] + fx * f[c + nx + 1]);
+    const u = at(e.u), a = Math.min(1, Math.max(0, at(e.v)) / 1.6) * Math.min(1, Math.max(0, 1 - 4 * u));
     const k = Math.round(Math.min(1, Math.max(0, u)) * 255) * 4;
-    rgb.set([table[k], table[k + 1], table[k + 2]], o);
+    rgb.set([0x23, 0x50, 0x62].map((to, q) => Math.round(table[k + q] + a * (to - table[k + q]))), o);
   }
   return { w: size, h, rgb };
 }
+
+export function blank(w: number, h: number): Uint8ClampedArray {
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < rgba.length; i += 4) rgba.set([15, 13, 13, 255], i);
+  return rgba;
+}
+
+export const toRaster = (rgba: Uint8ClampedArray, w: number, h: number): Raster =>
+  ({ w, h, rgb: Uint8Array.from({ length: w * h * 3 }, (_, i) => rgba[Math.floor(i / 3) * 4 + (i % 3)]) });
 
 export function montage(frames: Raster[], gap = 8): Raster {
   const h = frames[0].h;
   const w = frames.reduce((s, f) => s + f.w, 0) + gap * (frames.length - 1);
   const rgb = new Uint8Array(w * h * 3);
-  for (let q = 0; q < rgb.length; q += 3) rgb.set([11, 16, 24], q);
+  for (let q = 0; q < rgb.length; q += 3) rgb.set([15, 13, 13], q);
   let x0 = 0;
   for (const f of frames) {
     for (let y = 0; y < h; y++) rgb.set(f.rgb.subarray(y * f.w * 3, (y + 1) * f.w * 3), (y * w + x0) * 3);
     x0 += f.w + gap;
   }
-  return { w, h, rgb };
-}
-
-export function crop(f: Raster, x0: number, y0: number, w: number, h: number): Raster {
-  const rgb = new Uint8Array(w * h * 3);
-  for (let y = 0; y < h; y++) rgb.set(f.rgb.subarray(((y + y0) * f.w + x0) * 3, ((y + y0) * f.w + x0 + w) * 3), y * w * 3);
   return { w, h, rgb };
 }
 
@@ -74,4 +78,15 @@ export function writePng(path: string, { w, h, rgb }: Raster): void {
   writeFileSync(path, Buffer.concat([
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
   ]));
+}
+
+export function stroke(rgba: Uint8ClampedArray, w: number, h: number, points: number[][]): void {
+  for (let k = 1; k < points.length; k++) {
+    const [[x0, y0], [x1, y1]] = [points[k - 1], points[k]];
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    for (let q = 0; q <= n; q++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = Math.round(x0 + ((x1 - x0) * q) / n) + dx, y = Math.round(y0 + ((y1 - y0) * q) / n) + dy;
+      if (x >= 0 && x < w && y >= 0 && y < h) rgba.set([246, 239, 236, 255], 4 * (y * w + x));
+    }
+  }
 }

@@ -30,7 +30,7 @@ At the narrowing, blood rubs on the wall over twenty times as hard as in a healt
 |---|---|
 | Colours | Speed. 1 is the average speed in the healthy artery |
 | White dashes | Particles carried along by the computed flow |
-| Amber hatching | Blood running backwards |
+| Blue | Blood running backwards |
 | Upper graph | Rubbing force on the wall, lined up with the artery above it |
 | Lower graph | Pressure along the middle |
 | **Pressure loss** | Pressure used up between 2 and 16 radii, compared with a healthy artery |

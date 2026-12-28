@@ -100,7 +100,7 @@ Pressure loss and force are compared with the healthy artery, speed with its ave
 - Make the flow steady, or let it pulse like a heartbeat.
 - Follow particles or streamlines, with wall force and pressure drawn underneath.
 
-**Try this first:** open Blood flow and move *Narrowing* from 0 to 50 percent. Amber hatching marks blood running backwards.
+**Try this first:** open Blood flow and move *Narrowing* from 0 to 50 percent. Blue marks blood running backwards.
 
 Full explanation: [docs/blood-flow](docs/blood-flow/README.md)
 
@@ -153,7 +153,8 @@ More detail: [docs/architecture.md](docs/architecture.md)
 | `npm run test:e2e` | Run the browser tests (once first: `npx playwright install chromium`) |
 | `npm run validate:electricity`<br>`npm run validate:contraction`<br>`npm run validate:blood-flow` | Repeat the accuracy studies, about a minute each |
 | `npm run presets:electricity` | Run every electricity experiment in full and check its outcome |
-| `npm run images:contraction`<br>`npm run images:blood-flow` | Redraw the small pictures in the app and docs |
+| `npm run images:home` | Redraw the three pictures on the home page |
+| `npm run images:contraction`<br>`npm run images:blood-flow` | Redraw the small pictures in the docs |
 | `npm run benchmark` | Measure solver speed |
 | `npm run report` | Rebuild the accuracy reports from the measured numbers |
 | `npm run screenshots` | Retake the images in `docs/` (needs `npm run preview` running) |

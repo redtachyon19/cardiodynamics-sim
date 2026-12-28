@@ -68,13 +68,13 @@ export function TissueView({ ctrl, s, onGeometry }: {
     if (!image.current || image.current.grid !== run.grid) image.current = new FieldImage(run.grid);
     const scale = scaleFor(view.field, view.colorMap, { tMax: f.t, Dmax: run.Dmax });
     const data = { u: f.u, v: f.v, activation: f.first, coupling: run.D }[view.field];
-    image.current.paint(data, run.mask, scale, view.field === 'activation' ? f.t : Infinity);
+    image.current.paint(data, run.mask, scale, view.field === 'activation' ? f.t : Infinity, view.field === 'u' && view.colorMap === 'ember' ? f.v : undefined);
     const ctx = cv.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const all = [...run.config.stimuli, ...s.added];
     layout.current = drawField(ctx, w, h, {
       config: run.config, grid: run.grid, mask: run.mask, field: view.field, scale, image: image.current,
-      overlays: view.overlays, u: f.u, v: f.v, first: f.first, tips: f.tips, compact: w < 460,
+      overlays: view.overlays, u: f.u, v: f.v, first: f.first, tips: f.tips, earlier: ctrl.earlier(f.t, [3, 6, 9, 12]), tipPath: ctrl.tipPath.filter((p) => p.t <= f.t && p.t > f.t - 30), compact: w < 460,
       probes: moved.current.probes ?? s.probes, lead: moved.current.lead ?? s.lead,
       stimuli: all.flatMap((q) => {
         const on = pulseOnsets(q, f.t + 6).findLast((t0) => f.t <= t0 + q.duration + 0.5);

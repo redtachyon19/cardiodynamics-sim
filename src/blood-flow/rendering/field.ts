@@ -16,7 +16,7 @@ export function sample(values: Float32Array, x: number, eta: number): number {
 }
 
 export function paintArtery(rgba: Uint8ClampedArray, width: number, height: number, frame: FlowFrame, shape: ArteryShape, top: number, view: View): void {
-  const table = lut('mako');
+  const forward = lut('ember'), back = lut('ice');
   const x0 = Math.max(0, Math.floor(view.left)), x1 = Math.min(width, Math.ceil(view.left + (view.to - view.from) * view.scale));
   for (let px = x0; px < x1; px++) {
     const x = view.from + (px + 0.5 - view.left) / view.scale;
@@ -26,9 +26,10 @@ export function paintArtery(rgba: Uint8ClampedArray, width: number, height: numb
       const eta = Math.abs(py + 0.5 - view.middle) / (view.scale * R);
       const u = sample(frame.axial, x, eta), v = sample(frame.radial, x, eta);
       const o = (py * width + px) * 4;
-      const k = Math.round(Math.min(1, Math.hypot(u, v) / top) * 255) * 4;
+      const reversed = u < -0.002;
+      const table = reversed ? back : forward;
+      const k = Math.round(Math.min(1, reversed ? 0.1 - (3 * u) / top : Math.hypot(u, v) / top) * 255) * 4;
       rgba[o] = table[k]; rgba[o + 1] = table[k + 1]; rgba[o + 2] = table[k + 2]; rgba[o + 3] = 255;
-      if (u < -0.002 && (px + py) % 6 < 2) { rgba[o] = 242; rgba[o + 1] = 184; rgba[o + 2] = 75; }
     }
   }
 }

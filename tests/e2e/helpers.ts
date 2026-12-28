@@ -12,6 +12,9 @@ export const test = base.extend<{ noErrors: void }>({
   }, { auto: true }],
 });
 
+export const more = (p: Page) => p.getByRole('button', { name: 'More', exact: true }).click();
+export const reading = (p: Page, name: string) => p.locator('.reading', { hasText: name }).locator('output').or(p.locator('.readouts div', { hasText: name }).locator('dd'));
+
 export const drawnFraction = (p: Page, png: Buffer) => p.evaluate(async (b64) => {
   const image = new Image();
   image.src = `data:image/png;base64,${b64}`;
@@ -22,6 +25,6 @@ export const drawnFraction = (p: Page, png: Buffer) => p.evaluate(async (b64) =>
   const { data } = ctx.getImageData(0, 0, image.width, image.height);
   let drawn = 0;
   for (let i = 0; i < data.length; i += 4)
-    if (Math.abs(data[i] - 11) + Math.abs(data[i + 1] - 16) + Math.abs(data[i + 2] - 24) > 24) drawn++;
+    if (Math.abs(data[i] - 15) + Math.abs(data[i + 1] - 13) + Math.abs(data[i + 2] - 13) > 24) drawn++;
   return drawn / (data.length / 4);
 }, png.toString('base64'));

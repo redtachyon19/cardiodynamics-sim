@@ -1,33 +1,31 @@
+import type { ReactNode } from 'react';
 import type { SimId } from './routes.ts';
 
-const CARDS: { id: SimId; step: string; title: string; text: string; physics: string }[] = [
-  { id: 'electricity', step: 'The signal', title: 'Electricity', physics: 'Reaction–diffusion',
-    text: 'An electrical wave spreads from cell to cell and tells the muscle to contract. Block it, slow it down, or turn it into a spiral.' },
-  { id: 'contraction', step: 'The squeeze', title: 'Contraction', physics: 'Nonlinear elasticity',
-    text: 'The signal makes muscle fibres pull, and the sheet shortens and thickens. See why a spiral stops it from squeezing properly.' },
-  { id: 'blood-flow', step: 'The flow', title: 'Blood flow', physics: 'Navier–Stokes',
-    text: 'Blood moves through an artery. Narrow it and see what happens to speed, pressure and the force on the wall.' },
+const SIMS: { id: SimId; title: string; question: string; equation: ReactNode }[] = [
+  { id: 'electricity', title: 'Electricity', question: 'How does the signal spread, and how does it get stuck in a spiral?', equation: <>∂u/∂t = D∇²u − ku(u − a)(u − 1) − uv</> },
+  { id: 'contraction', title: 'Contraction', question: 'How does the signal make muscle shorten, and why does timing matter?', equation: <>dT/dt = (T<sub>max</sub> u − T) / τ</> },
+  { id: 'blood-flow', title: 'Blood flow', question: 'What happens to blood when an artery gets narrower?', equation: <>∂u/∂t + (u·∇)u = −∇p + ν∇²u</> },
 ];
 
 export function Home() {
   return (
     <div className="home page">
-      <h1>Three simulations of how a heart works</h1>
-      <p className="lede">A heartbeat is a chain: an electrical signal makes muscle squeeze, and the squeeze moves blood. Each tab solves the equations for one link, live in your browser.</p>
-      <ol className="cards">
-        {CARDS.map((c) => (
-          <li key={c.id}>
-            <a href={`#/${c.id}`}>
-              <img src={`./home/${c.id}.png`} alt="" width="960" height="600" />
-              <span className="step">{c.step}</span>
-              <h2>{c.title}</h2>
-              <p>{c.text}</p>
-              <small>{c.physics}</small>
+      <header>
+        <h1>Three heart simulations that run in your browser</h1>
+        <p>They cover the electrical signal, the muscle it makes contract, and blood passing a narrowed artery. Each one is checked against a separate solver written in Python.</p>
+      </header>
+      <ul className="cards">
+        {SIMS.map((s) => (
+          <li key={s.id} className={s.id}>
+            <a href={`#/${s.id}`}>
+              <span className="picture"><img src={`./home/${s.id}.svg`} alt="" /></span>
+              <h2>{s.title}</h2>
+              <p>{s.question}</p>
+              <small>{s.equation}</small>
             </a>
           </li>
         ))}
-      </ol>
-      <p className="hint">These are three separate models, not one connected heart. Each can be read, changed and checked on its own.</p>
+      </ul>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import type { LabController, LabState } from '../state/lab.ts';
 import { activationCsv, exportConfig, parseConfig, recipeOf, tracesCsv } from '../analysis/export.ts';
 import { FieldImage, FIELD_LABEL, drawField, scaleFor } from '../rendering/fieldRenderer.ts';
 import { viewSettings } from '../state/viewSettings.ts';
-import { INK, INK_2, MONO, PAGE, SANS } from '../../shared/theme.ts';
+import { INK, INK_2, PAGE, SANS } from '../../shared/theme.ts';
 import { download } from '../../shared/format.ts';
 
 export function fieldPng(ctrl: LabController): Promise<Blob | null> {
@@ -20,11 +20,11 @@ export function fieldPng(ctrl: LabController): Promise<Blob | null> {
   const image = new FieldImage(run.grid);
   const scale = scaleFor(field, colorMap, { tMax: f.t, Dmax: run.Dmax });
   const data = { u: f.u, v: f.v, activation: f.first, coupling: run.D }[field];
-  image.paint(data, run.mask, scale, field === 'activation' ? f.t : Infinity);
+  image.paint(data, run.mask, scale, field === 'activation' ? f.t : Infinity, field === 'u' && colorMap === 'ember' ? f.v : undefined);
   ctx.translate(0, head);
   const L = drawField(ctx, w, h, {
     config: run.config, grid: run.grid, mask: run.mask, field, scale, image, overlays,
-    u: f.u, v: f.v, first: f.first, probes, lead, stimuli: [], tips: f.tips, range: field === 'u' ? { min: f.uMin, max: f.uMax } : undefined,
+    u: f.u, v: f.v, first: f.first, probes, lead, stimuli: [], tips: f.tips, earlier: ctrl.earlier(f.t, [3, 6, 9, 12]), tipPath: ctrl.tipPath.filter((p) => p.t <= f.t && p.t > f.t - 30), range: field === 'u' ? { min: f.uMin, max: f.uMax } : undefined,
   });
   ctx.globalCompositeOperation = 'destination-over';
   ctx.fillStyle = PAGE;
@@ -34,7 +34,7 @@ export function fieldPng(ctrl: LabController): Promise<Blob | null> {
   ctx.font = `600 18px ${SANS}`;
   ctx.fillText(run.config.name, L.x, -30);
   ctx.fillStyle = INK_2;
-  ctx.font = `12px ${MONO}`;
+  ctx.font = `13px ${SANS}`;
   ctx.fillText(
     `${FIELD_LABEL[field]}, ${scale.label} | t = ${f.t.toFixed(2)} model time | ${run.grid.nx} x ${run.grid.ny} cells, h = ${run.grid.h.toPrecision(3)}, dt = ${run.policy.dt.toPrecision(3)}`,
     L.x, -10,
@@ -43,7 +43,6 @@ export function fieldPng(ctrl: LabController): Promise<Blob | null> {
 }
 
 export function ExportMenu({ ctrl, s }: { ctrl: LabController; s: LabState }) {
-  const menu = useRef<HTMLDetailsElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const run = s.run;
   const base = run?.config.id ?? 'experiment';
@@ -55,23 +54,17 @@ export function ExportMenu({ ctrl, s }: { ctrl: LabController; s: LabState }) {
     ['Field image', 'PNG with axes and colour bar', () => void fieldPng(ctrl).then((b) => b && download(`${base}-field.png`, b))],
     ['Run summary', 'JSON, metrics and events', () => download(`${base}-summary.json`, JSON.stringify(ctrl.summary(), null, 2))],
   ];
-  const close = () => { if (menu.current) menu.current.open = false; };
   return (
-    <details className="menu" ref={menu} onKeyDown={(e) => { if (e.key === 'Escape') close(); }}
-      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) close(); }}>
+    <details className="fold">
       <summary>Export</summary>
-      <div className="menu-body menu-right">
-        {items.map(([name, note, act]) => (
-          <button key={name} disabled={!run} onClick={() => { act(); close(); }}><b>{name}</b><small>{note}</small></button>
-        ))}
-        <hr />
+      <div className="list">
+        {items.map(([name, note, act]) => <button key={name} disabled={!run} onClick={act}><b>{name}</b><small>{note}</small></button>)}
         <button onClick={() => file.current?.click()}><b>Open a recipe…</b><small>JSON exported from this lab</small></button>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Recipe file" onChange={async (e) => {
           const f = e.target.files?.[0];
           e.target.value = '';
           if (!f) return;
           try { ctrl.load(parseConfig(await f.text())); } catch (err) { ctrl.notice(`Could not open ${f.name}. ${(err as Error).message}`); }
-          close();
         }} />
       </div>
     </details>

@@ -1,6 +1,4 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
-import { ExportMenu } from './components/ExportMenu.tsx';
 import { presetById } from './model/presets/index.ts';
 import { LabController } from './state/lab.ts';
 import { Tissue } from './views/Tissue.tsx';
@@ -28,15 +26,12 @@ export default function Electricity({ page, arg }: { page: string; arg?: string 
   useEffect(() => { if (page !== 'tissue') pause(); }, [page]);
   useEffect(() => pause, []);
   return (
-    <>
-      {page === 'tissue' && createPortal(<ExportMenu ctrl={ctrl} s={s} />, document.getElementById('top-right')!)}
-      {page === 'tissue' ? <Tissue ctrl={ctrl} s={s} /> : (
-        <Suspense fallback={<p className="loading">Loading…</p>}>
-          {page === 'cell' && <SingleCell />}
-          {page === 'compare' && <Compare current={s.run?.config ?? null} />}
-          {page === 'methods' && <Methods />}
-        </Suspense>
-      )}
-    </>
+    page === 'tissue' ? <Tissue ctrl={ctrl} s={s} /> : (
+      <Suspense fallback={<p className="loading">Loading…</p>}>
+        {page === 'cell' && <SingleCell />}
+        {page === 'compare' && <Compare current={s.run?.config ?? null} />}
+        {page === 'methods' && <Methods />}
+      </Suspense>
+    )
   );
 }

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Home } from './Home.tsx';
 import { parseRoute, SIMS } from './routes.ts';
-import { SPIRAL } from './spiralPath.ts';
 
 const Electricity = lazy(() => import('../electricity/Electricity.tsx'));
 const Contraction = lazy(() => import('../contraction/Contraction.tsx'));
@@ -23,21 +22,16 @@ export function App() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <header className="top">
         <a className="brand" href="#/">
-          <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-            <path d={SPIRAL} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-          </svg>
-          <span>Cardiodynamics Sim</span>
+          Cardiodynamics Sim
         </a>
         <nav className="sims" aria-label="Simulations">
           {SIMS.map((s) => <a key={s.id} href={`#/${s.id}`} aria-current={route.sim === s.id ? 'true' : undefined}>{s.name}</a>)}
         </nav>
-        <div className="top-right" id="top-right">
-          {pages.length > 0 && (
-            <nav className="pages" aria-label={`${sim!.name} pages`}>
-              {pages.map(([id, label]) => <a key={id} href={`#/${sim!.id}/${id}`} aria-current={route.page === id ? 'page' : undefined}>{label}</a>)}
-            </nav>
-          )}
-        </div>
+        {pages.length > 0 ? (
+          <nav className="pages" aria-label={`${sim!.name} pages`}>
+            {pages.map(([id, label]) => <a key={id} href={`#/${sim!.id}/${id}`} aria-current={route.page === id ? 'page' : undefined}>{label}</a>)}
+          </nav>
+        ) : <nav className="pages" aria-label="Project"><a href="https://github.com/redtachyon19/cardiodynamics-sim">Source code</a></nav>}
       </header>
       <main id="main" tabIndex={-1}>
         {route.sim === null && <Home />}
@@ -47,7 +41,7 @@ export function App() {
           {route.sim === 'contraction' && <Contraction page={route.page} arg={route.arg} />}
         </Suspense>
       </main>
-      <footer className="model-card">Educational models in simplified units. Not for medical use.</footer>
+      <footer className="model-card">Simplified models in relative units. The electrical signal drives the muscle; blood flow is a separate model. Not for medical use.</footer>
     </div>
   );
 }

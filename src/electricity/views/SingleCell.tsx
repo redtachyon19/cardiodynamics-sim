@@ -6,7 +6,7 @@ import { detectActionPotentials } from '../analysis/activation.ts';
 import { NumberField } from '../../shared/controls.tsx';
 import { TraceChart } from '../../shared/TraceChart.tsx';
 import { fixed } from '../../shared/format.ts';
-import { INK, INK_2, LINE, LINE_2, MONO, PANEL, PROBE_COLORS, SANS } from '../../shared/theme.ts';
+import { INK, INK_2, LINE, LINE_2, PAGE, PROBE_COLORS, SANS } from '../../shared/theme.ts';
 
 const DT = 0.005;
 const T_END = 140;
@@ -50,7 +50,7 @@ export default function SingleCell() {
 
   return (
     <div className="page cell">
-      <aside className="panel left" aria-label="Cell controls">
+      <aside className="settings" aria-label="Cell controls">
         <h1>Single cell</h1>
         <p className="lede">The tissue equations with coupling switched off. Give one cell two pulses and see how recovery shapes the second response.</p>
         <NumberField label="Pulse amplitude" min={0.1} max={1.5} step={0.05} value={amplitude} onChange={setAmplitude} hint="Both pulses last 1 model-time unit." />
@@ -102,7 +102,7 @@ function PhasePlane({ u, v, p, idx }: { u: Float64Array; v: Float64Array; p: Mod
     const [l, r, t, b] = [46, 10, 8, 36];
     const X = (x: number) => l + ((x + 0.1) / 1.3) * (w - l - r);
     const Y = (y: number) => h - b - ((y + 0.1) / 2.8) * (h - t - b);
-    g.font = `10.5px ${MONO}`;
+    g.font = `12px ${SANS}`;
     g.fillStyle = INK_2;
     g.lineWidth = 1;
     g.strokeStyle = LINE;
@@ -110,7 +110,7 @@ function PhasePlane({ u, v, p, idx }: { u: Float64Array; v: Float64Array; p: Mod
     for (const x of [0, 0.25, 0.5, 0.75, 1]) { g.beginPath(); g.moveTo(X(x), t); g.lineTo(X(x), h - b); g.stroke(); g.fillText(String(x), X(x), h - b + 14); }
     g.textAlign = 'right';
     for (const y of [0, 0.5, 1, 1.5, 2, 2.5]) { g.beginPath(); g.moveTo(l, Y(y)); g.lineTo(w - r, Y(y)); g.stroke(); g.fillText(y.toFixed(1), l - 6, Y(y) + 4); }
-    g.font = `11px ${SANS}`;
+    g.font = `13px ${SANS}`;
     g.textAlign = 'center';
     g.fillText('u', (l + w - r) / 2, h - 5);
     g.fillText('v', 12, (t + h - b) / 2);
@@ -131,7 +131,7 @@ function PhasePlane({ u, v, p, idx }: { u: Float64Array; v: Float64Array; p: Mod
     g.beginPath();
     for (let i = 0; i < u.length; i++) g.lineTo(X(u[i]), Y(v[i]));
     g.stroke();
-    if (idx !== null) { g.beginPath(); g.arc(X(u[idx]), Y(v[idx]), 5, 0, 7); g.fillStyle = INK; g.fill(); g.lineWidth = 2; g.strokeStyle = PANEL; g.stroke(); }
+    if (idx !== null) { g.beginPath(); g.arc(X(u[idx]), Y(v[idx]), 5, 0, 7); g.fillStyle = INK; g.fill(); g.lineWidth = 2; g.strokeStyle = PAGE; g.stroke(); }
     g.restore();
     g.strokeStyle = LINE_2;
     g.strokeRect(l, t, w - l - r, h - t - b);

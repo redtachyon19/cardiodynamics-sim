@@ -7,14 +7,14 @@ import { uniformBetween } from '../../src/electricity/analysis/metrics.ts';
 import { findSingularities } from '../../src/electricity/analysis/phase.ts';
 import { locate } from '../../src/electricity/model/grid.ts';
 import { SOLVER_VERSION } from '../../src/electricity/model/types.ts';
-import { crop, montage, rasterField, shrink, writePng, type Raster } from '../lib/png.ts';
+import { montage, rasterField, writePng, type Raster } from '../lib/png.ts';
 import { separation } from './studies.ts';
 import { runSections } from '../lib/parallel.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const FRAMES: Record<string, number[]> = {
-  planar: [16, 8, 16, 28, 40], paced: [66, 16, 40, 66, 86], premature: [31, 16, 28.5, 32, 44], obstacle: [22, 14, 20, 24, 30],
-  'slow-region': [21, 14, 19, 24, 30], spiral: [206, 46, 54, 80, 206], pinned: [180, 46, 54, 80, 180], texture: [21, 12, 18, 24, 34],
+  planar: [8, 16, 28, 40], paced: [16, 40, 66, 86], premature: [16, 28.5, 32, 44], obstacle: [14, 20, 24, 30],
+  'slow-region': [14, 19, 24, 30], spiral: [46, 54, 80, 206], pinned: [46, 54, 80, 180], texture: [12, 18, 24, 34],
 };
 const r2 = (x: number | null) => (x === null ? null : +x.toFixed(3));
 
@@ -22,7 +22,7 @@ function verify(id: string) {
   const c = presetById(id);
   const e = new SimulationEngine(c);
   const reentrant = id === 'spiral' || id === 'pinned';
-  const [thumb, ...strip] = FRAMES[id];
+  const strip = FRAMES[id];
   const images = new Map<number, Raster>();
   const lastStim = Math.max(...c.stimuli.map((s) => s.start + ((s.count ?? 1) - 1) * (s.period ?? 0) + s.duration));
 
@@ -37,8 +37,7 @@ function verify(id: string) {
   for (let k = 1; k * S <= c.time.tEnd + 1e-9; k++) {
     e.runTo(k * S);
     const t = +(k * S).toFixed(6);
-    if (id === 'spiral' && t === 206) writePng(`${root}public/home/electricity.png`, crop(rasterField(e, 960), 0, 200, 960, 600));
-    if ([thumb, ...strip].includes(t)) images.set(t, rasterField(e, 320));
+    if (strip.includes(t)) images.set(t, rasterField(e, 320));
     if (!reentrant || t <= lastStim) { before = ring.map((q) => e.u[q]); continue; }
     ring.forEach((q, i) => { if (before[i] < 0.5 && e.u[q] >= 0.5) ringTimes[i].push(t); before[i] = e.u[q]; });
     if (k % 10 === 0) {
@@ -48,7 +47,6 @@ function verify(id: string) {
       if (tips.length === 1) { withTip++; tipX += tips[0].x; tipY += tips[0].y; }
     }
   }
-  writePng(`${root}public/electricity/${id}.png`, shrink(images.get(thumb)!));
   writePng(`${root}docs/electricity/images/${id}-frames.png`, montage(strip.map((t) => images.get(t)!)));
 
   const probes = c.probes.map((p, i) => {

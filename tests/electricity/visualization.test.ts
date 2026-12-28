@@ -4,11 +4,11 @@ import { contourSegments } from '../../src/electricity/rendering/contours.ts';
 import { layoutFor } from '../../src/electricity/rendering/fieldRenderer.ts';
 
 describe('colour maps', () => {
-  it.each(['mako', 'viridis', 'cividis', 'magma', 'rocket'] as ColorMapName[])('%s gets lighter monotonically', (name) => {
+  it.each([['ember', 50], ['ice', 60], ['mako', 60], ['viridis', 60], ['cividis', 60], ['magma', 60]] as [ColorMapName, number][])('%s gets lighter monotonically', (name, range) => {
     const t = lut(name);
     const L = Array.from({ length: 256 }, (_, i) => lightness([t[4 * i], t[4 * i + 1], t[4 * i + 2]] as RGB));
     for (let i = 8; i < 256; i++) expect(L[i]).toBeGreaterThan(L[i - 8]);
-    expect(L[255] - L[0]).toBeGreaterThan(60);
+    expect(L[255] - L[0]).toBeGreaterThan(range);
   });
 });
 

@@ -6,7 +6,7 @@ import { makeGrid } from '../model/grid.ts';
 import { findProblems } from '../model/validate.ts';
 import { detectActionPotentials } from '../analysis/activation.ts';
 import { drawField, FieldImage, scaleFor, type FieldKind } from '../rendering/fieldRenderer.ts';
-import { Segmented } from '../../shared/controls.tsx';
+import { Choice } from '../../shared/controls.tsx';
 import { TraceChart } from '../../shared/TraceChart.tsx';
 import { fixed } from '../../shared/format.ts';
 import { PROBE_COLORS } from '../../shared/theme.ts';
@@ -93,7 +93,7 @@ export default function Compare({ current }: { current: ExperimentConfig | null 
             {currentUsable && <option value="current">Geometry from the Tissue view: {current.name}</option>}
           </select>
         </label>
-        <Segmented label="Field" value={field} options={[['u', 'Excitation'], ['activation', 'Activation'], ['coupling', 'Coupling']] as [FieldKind, string][]} onChange={setField} />
+        <Choice label="Field" value={field} options={[['u', 'Excitation'], ['activation', 'Activation'], ['coupling', 'Coupling']] as [FieldKind, string][]} onChange={setField} />
         <button onClick={start}>Run again</button>
         <div className="scrub"><input type="range" min={0} max={T_END} step="any" value={frame?.t ?? 0} aria-label="Model time of both fields"
           style={{ '--f': `${(100 * (frame?.t ?? 0)) / T_END}%`, '--g': `${(100 * (last?.t ?? 0)) / T_END}%` } as React.CSSProperties}
@@ -174,7 +174,7 @@ function SideField({ config, side, t, tMax, field }: { config: ExperimentConfig;
       const r = config.regions.findLast((q) => q.kind === 'coupling' && q.shape.type === 'rect' && x >= q.shape.x0 && x < q.shape.x1 && y >= q.shape.y0 && y < q.shape.y1);
       return r?.D ?? config.D;
     });
-    const scale = scaleFor(field, 'mako', { tMax, Dmax: 1 });
+    const scale = scaleFor(field, 'ember', { tMax, Dmax: 1 });
     image.current.paint({ u: side.u, v: side.u, activation: side.first, coupling: D }[field], side.mask, scale);
     const dpr = Math.min(2, devicePixelRatio);
     c.width = c.clientWidth * dpr;
@@ -183,7 +183,7 @@ function SideField({ config, side, t, tMax, field }: { config: ExperimentConfig;
     ctx.scale(dpr, dpr);
     drawField(ctx, c.clientWidth, c.clientHeight, {
       config, grid, mask: side.mask, field, scale, image: image.current, u: side.u, v: side.u, first: side.first,
-      overlays: { front: field === 'u', recovery: false, isochrones: true, probes: true, electrodes: false, stimuli: false, tips: false },
+      overlays: { front: field === 'u', earlier: false, recovery: false, isochrones: true, probes: true, electrodes: false, stimuli: false, tips: false },
       probes: config.probes, lead: config.lead, stimuli: [], tips: [], compact: true,
     });
   };

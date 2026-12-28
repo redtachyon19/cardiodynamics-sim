@@ -12,8 +12,8 @@ export interface ViewSettings {
 }
 
 let value: ViewSettings = {
-  field: 'u', surface: false, colorMap: 'mako', tool: 'inspect',
-  overlays: { front: true, recovery: false, isochrones: true, probes: true, electrodes: true, stimuli: true, tips: false },
+  field: 'u', surface: false, colorMap: 'ember', tool: 'inspect',
+  overlays: { front: true, earlier: true, tips: true, recovery: false, isochrones: true, probes: true, electrodes: false, stimuli: true },
 };
 const subs = new Set<() => void>();
 

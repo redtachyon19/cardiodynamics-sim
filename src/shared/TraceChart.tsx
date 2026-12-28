@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import uPlot from 'uplot';
-import { INK_2, LINE, LINE_2, MONO, PANEL, SANS } from './theme.ts';
+import { text } from './draw.ts';
+import { INK, INK_2, LINE, LINE_2, PAGE, SANS } from './theme.ts';
 
 export interface ChartSeries { label: string; color: string; dash?: number[]; width?: number }
 export interface ChartMark { t: number; kind: 'stimulus' | 'activation' | 'event'; color?: string }
@@ -12,7 +13,7 @@ export interface TraceChartProps {
   subscribe?: (redraw: () => void) => () => void;
   xRange: [number, number];
   yRange: [number, number] | null;
-  yLabel: string;
+  yLabel?: string;
   xLabel?: string;
   marks?: ChartMark[];
   refs?: { y: number; label?: string }[];
@@ -21,6 +22,8 @@ export interface TraceChartProps {
   syncKey?: string;
   onCursor?: (idx: number | null) => void;
   points?: boolean;
+  swing?: { lo: number; hi: number; label: string } | null;
+  gutter?: number;
 }
 
 const gap = (a: ArrayLike<number>): (number | null)[] => Array.from(a, (x) => (Number.isFinite(x) ? x : null));
@@ -30,7 +33,7 @@ export function TraceChart(p: TraceChartProps) {
   const props = useRef(p);
   props.current = p;
   const plot = useRef<uPlot | null>(null);
-  const structure = JSON.stringify([p.series, p.yRange, p.yLabel, p.xLabel, p.syncKey, p.refs, p.points]);
+  const structure = JSON.stringify([p.series, p.yRange, p.yLabel, p.xLabel, p.syncKey, p.refs, p.points, p.gutter]);
 
   useEffect(() => {
     const el = host.current!;
@@ -53,7 +56,7 @@ export function TraceChart(p: TraceChartProps) {
         ctx.globalAlpha = 1;
         if (r.label) {
           ctx.fillStyle = INK_2;
-          ctx.font = `${10 * dpr}px ${SANS}`;
+          ctx.font = `${12 * dpr}px ${SANS}`;
           ctx.textAlign = 'right';
           ctx.textBaseline = 'bottom';
           ctx.fillText(r.label, b.left + b.width - 4 * dpr, y - 4 * dpr);
@@ -74,26 +77,44 @@ export function TraceChart(p: TraceChartProps) {
       }
       if (now != null) {
         const x = u.valToPos(now, 'x', true);
-        ctx.strokeStyle = '#EDF3F8';
+        ctx.strokeStyle = INK;
         ctx.globalAlpha = 0.8;
         ctx.beginPath(); ctx.moveTo(x, b.top); ctx.lineTo(x, b.top + b.height); ctx.stroke();
       }
       ctx.restore();
+      const { swing } = props.current;
+      if (!swing) return;
+      const x = b.left + b.width + 18 * dpr, hi = u.valToPos(swing.hi, 'y', true), lo = u.valToPos(swing.lo, 'y', true);
+      ctx.save();
+      ctx.strokeStyle = ctx.fillStyle = INK;
+      ctx.lineWidth = dpr;
+      ctx.beginPath();
+      for (const y of [hi, lo]) { ctx.moveTo(x - 9 * dpr, y); ctx.lineTo(x + 9 * dpr, y); }
+      ctx.moveTo(x, hi); ctx.lineTo(x, lo);
+      ctx.stroke();
+      if (lo - hi > 22 * dpr) {
+        ctx.beginPath();
+        for (const [y, d] of [[hi, 1], [lo, -1]]) { ctx.moveTo(x, y); ctx.lineTo(x - 3.5 * dpr, y + 9 * d * dpr); ctx.lineTo(x + 3.5 * dpr, y + 9 * d * dpr); ctx.closePath(); }
+        ctx.fill();
+      }
+      text(ctx, 'squeeze', x + 14 * dpr, (hi + lo) / 2 - 2 * dpr, 12 * dpr, INK_2);
+      text(ctx, swing.label, x + 14 * dpr, (hi + lo) / 2 + 14 * dpr, 14 * dpr, INK, 'left', 600);
+      ctx.restore();
     };
     const axis = (label: string | undefined, size: number, side?: boolean): uPlot.Axis => ({
-      stroke: INK_2, font: `11px ${MONO}`, labelFont: `11px ${SANS}`, label, labelSize: label ? 16 : 0, labelGap: 0,
-      size, gap: 4, grid: { stroke: LINE, width: 1 }, ticks: { stroke: LINE_2, width: 1, size: 4 },
+      stroke: INK_2, font: `12px ${SANS}`, labelFont: `12px ${SANS}`, label, labelSize: label ? 16 : 0, labelGap: 0,
+      size, gap: 4, grid: { show: !!side, stroke: LINE, width: 1 }, ticks: { show: !side, stroke: LINE_2, width: 1, size: 4 },
       space: side ? 26 : 56,
     });
     const s = props.current;
     const u = new uPlot({
       width: Math.max(50, el.clientWidth), height: Math.max(50, el.clientHeight),
-      padding: [6, 16, 0, 0],
+      padding: [6, s.gutter ?? 12, 0, 0],
       legend: { show: false },
       cursor: {
         ...(s.syncKey ? { sync: { key: s.syncKey } } : {}),
         drag: { x: false, y: false }, y: false,
-        points: { size: 8, width: 2, stroke: () => PANEL, fill: (_u: uPlot, i: number) => s.series[i - 1].color },
+        points: { size: 8, width: 2, stroke: () => PAGE, fill: (_u: uPlot, i: number) => s.series[i - 1].color },
       },
       scales: {
         x: { time: false, range: () => props.current.xRange },
@@ -104,7 +125,7 @@ export function TraceChart(p: TraceChartProps) {
           },
         },
       },
-      axes: [axis(s.xLabel, s.xLabel ? 24 : 22), axis(s.yLabel, 40, true)],
+      axes: [axis(s.xLabel, s.xLabel ? 24 : 22), axis(s.yLabel, 34, true)],
       series: [{}, ...s.series.map((q) => ({
         label: q.label, stroke: q.color, width: q.width ?? 2, dash: q.dash, spanGaps: false,
         points: s.points ? { show: true, size: 6, fill: q.color } : { show: false },

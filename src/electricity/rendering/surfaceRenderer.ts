@@ -6,7 +6,7 @@ precision highp float; precision highp sampler2D;
 layout(location=0) in vec2 cell;
 uniform sampler2D field; uniform sampler2D tissue;
 uniform vec2 size; uniform float height; uniform mat4 mvp; uniform vec2 aspect;
-out float val; out float inside; out vec3 normal;
+out float val; out float inside; out vec3 normal; out vec2 place;
 float at(ivec2 c){ c = clamp(c, ivec2(0), ivec2(size)-1); return texelFetch(field, c, 0).r; }
 void main(){
   ivec2 c = ivec2(cell);
@@ -14,19 +14,23 @@ void main(){
   float dx = (at(c+ivec2(1,0))-at(c-ivec2(1,0)))*.5*height*size.x/(2.*aspect.x);
   float dy = (at(c+ivec2(0,1))-at(c-ivec2(0,1)))*.5*height*size.y/(2.*aspect.y);
   normal = normalize(vec3(-dx,-dy,1.));
+  place = cell/(size-1.);
   vec2 p = ((cell+.5)/size*2.-1.)*aspect;
   gl_Position = mvp*vec4(p, val*height, 1.);
 }`;
 const FRAG = `#version 300 es
 precision highp float;
-in float val; in float inside; in vec3 normal; out vec4 color;
+in float val; in float inside; in vec3 normal; in vec2 place; out vec4 color;
 uniform sampler2D cmap;
 void main(){
   if (inside < .99) discard;
   vec3 base = texture(cmap, vec2(clamp(val,0.,1.)*255./256.+.5/256., .5)).rgb;
   vec3 n = normalize(normal);
   float d = max(dot(n, normalize(vec3(-.45,.35,.8))), 0.);
-  color = vec4(base*(.55+.55*d), 1.);
+  vec2 g = place*12., w = fwidth(g), q = abs(fract(g-.5)-.5)/w;
+  vec2 rim = min(place, 1.-place)*12./w;
+  float line = max(.3*(1.-smoothstep(.4, 1.4, min(q.x, q.y))), .85*(1.-smoothstep(1., 2.2, min(rim.x, rim.y))));
+  color = vec4(mix(base*(.55+.55*d), vec3(.965,.937,.925), line), 1.);
 }`;
 
 export interface Camera { yaw: number; pitch: number; distance: number }

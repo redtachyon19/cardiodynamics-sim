@@ -32,10 +32,10 @@ export function SimCanvas({ label, draw, subscribe }: {
   return <div className="sim-canvas" ref={host}><canvas ref={canvas} role="img" aria-label={label} /></div>;
 }
 
-export function ColorBar({ stops, low, high, label }: { stops: string; low: string; high: string; label: string }) {
+export function ColorBar({ stops, low, high }: { stops: string; low: string; high: string }) {
   return (
     <div className="colorbar" aria-hidden="true">
-      <span>{label}</span><b>{low}</b><i style={{ background: `linear-gradient(90deg, ${stops})` }} /><b>{high}</b>
+      <b>{low}</b><i style={{ background: `linear-gradient(90deg, ${stops})` }} /><b>{high}</b>
     </div>
   );
 }

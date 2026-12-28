@@ -1,4 +1,5 @@
-import { INK, INK_2, LINE_2 } from '../../shared/theme.ts';
+import { dimension } from '../../shared/draw.ts';
+import { COLD, INK, LINE_2, PAGE } from '../../shared/theme.ts';
 import { CELLS, ELEMENTS as N, SIZE, type ContractionSettings } from '../model/experiments.ts';
 import type { ContractionFrame } from '../worker/protocol.ts';
 import { paintSheet, placement, type Paint } from './raster.ts';
@@ -6,13 +7,13 @@ import { paintSheet, placement, type Paint } from './raster.ts';
 export type Shown = 'signal' | 'tension' | 'stretch';
 
 export function paintFor(shown: Shown, frame: ContractionFrame, s: ContractionSettings): Paint {
-  if (shown === 'signal') return { values: frame.signal, cells: CELLS, range: [0, 1], map: 'mako' };
-  if (shown === 'tension') return { values: frame.tension, cells: N, range: [0, Math.max(0.1, s.strength)], map: 'magma' };
-  return { values: frame.stretch, cells: N, range: [0.7, 1.1], map: 'cividis' };
+  if (shown === 'signal') return { values: frame.signal, cells: CELLS, range: [0, 1], map: 'ember' };
+  if (shown === 'tension') return { values: frame.tension, cells: N, range: [0, Math.max(0.1, s.strength)], map: 'ember' };
+  return { values: frame.stretch, cells: N, range: [0.7, 1.1], map: 'strain' };
 }
 
 export function drawSheet(ctx: CanvasRenderingContext2D, w: number, h: number, dpr: number, frame: ContractionFrame, settings: ContractionSettings, shown: Shown): void {
-  const place = placement(w, h, SIZE);
+  const place = placement(w, h, SIZE, w < 500 * dpr ? 0.17 : 0.13);
   const image = ctx.createImageData(w, h);
   paintSheet(image.data, w, h, frame.positions, N, paintFor(shown, frame, settings), place);
   ctx.putImageData(image, 0, 0);
@@ -21,8 +22,8 @@ export function drawSheet(ctx: CanvasRenderingContext2D, w: number, h: number, d
   const side = SIZE * place.scale;
 
   ctx.lineWidth = 1.25 * dpr;
-  ctx.strokeStyle = INK_2;
-  ctx.setLineDash([5 * dpr, 5 * dpr]);
+  ctx.strokeStyle = COLD;
+  ctx.setLineDash([7 * dpr, 5 * dpr]);
   ctx.strokeRect(place.left, place.bottom - side, side, side);
   ctx.setLineDash([]);
 
@@ -33,12 +34,12 @@ export function drawSheet(ctx: CanvasRenderingContext2D, w: number, h: number, d
   for (let j = N - 1; j > 0; j--) ctx.lineTo(X(j * (N + 1)), Y(j * (N + 1)));
   ctx.closePath();
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.75 * dpr;
+  ctx.lineWidth = 2 * dpr;
   ctx.stroke();
 
   const angle = (settings.fibreAngle * Math.PI) / 180;
   ctx.lineCap = 'round';
-  for (const [colour, width] of [['#0B1018B0', 3.2], ['#EDF3F8D0', 1.3]] as const) {
+  for (const [colour, width] of [[`${PAGE}70`, 2.6], [`${INK}A0`, 1.1]] as const) {
     ctx.strokeStyle = colour;
     ctx.lineWidth = width * dpr;
     ctx.beginPath();
@@ -51,6 +52,11 @@ export function drawSheet(ctx: CanvasRenderingContext2D, w: number, h: number, d
     }
     ctx.stroke();
   }
+
+  const mean = (i: number) => { let x = 0; for (let j = 0; j <= N; j++) x += p[2 * (j * (N + 1) + i)] / (N + 1); return x; };
+  const [a, b] = [mean(0), mean(N)], gap = 0.115 * side;
+  dimension(ctx, place.left, place.left + side, place.bottom - side - gap, `at rest, ${SIZE}`, dpr, COLD);
+  dimension(ctx, place.left + a * place.scale, place.left + b * place.scale, place.bottom + gap, `now, ${(b - a).toFixed(1)}`, dpr);
 
   const clamp = (x: number, dir: number) => {
     ctx.strokeStyle = LINE_2;

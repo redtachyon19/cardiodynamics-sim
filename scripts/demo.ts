@@ -21,11 +21,13 @@ await Promise.all(SCENES.map(async ({ hash, from, every, step }, scene) => {
   const controls = page.locator('.transport');
   const time = async () => Number.parseFloat(await controls.locator('.clock b').innerText());
   await page.locator('.status', { hasText: 'Running' }).waitFor();
-  await page.locator('.speed select').selectOption('max');
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.locator('.speed select').first().selectOption('max');
   while (await time() < from) await page.waitForTimeout(20);
   await controls.getByRole('button', { name: 'Pause' }).click();
   await page.locator('.status', { hasText: 'Paused' }).waitFor();
-  const button = await controls.getByRole('button', { name: step, exact: true }).elementHandle();
+  const button = await page.locator('.drawer').getByRole('button', { name: step, exact: true }).elementHandle();
+  await page.locator('.drawer').evaluate((d) => { (d as HTMLElement).style.display = 'none'; d.parentElement!.classList.remove('open'); });
   const start = await time();
   for (let k = 0; k < FRAMES; k++) {
     while (await time() < start + k * every - 1e-6) {
