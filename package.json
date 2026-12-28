@@ -24,6 +24,7 @@
     "validate:blood-flow": "node scripts/blood-flow/validate.ts",
     "images:blood-flow": "node scripts/blood-flow/images.ts",
     "benchmark": "node scripts/electricity/benchmark.ts",
+    "demo": "node scripts/demo.ts",
     "screenshots": "node scripts/screenshots.ts",
     "report": "node scripts/electricity/report.ts && node scripts/contraction/report.ts && node scripts/blood-flow/report.ts"
   },

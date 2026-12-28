@@ -12,7 +12,7 @@ A heartbeat is a chain. An electrical signal spreads through the heart muscle, t
 | **Contraction** | How does the signal make muscle shorten? | Nonlinear elasticity |
 | **Blood flow** | What happens to blood in a narrowed artery? | Navier–Stokes |
 
-![The home page](docs/images/home.png)
+![The three simulations running: a spiral wave, a muscle sheet contracting, and blood pulsing through a narrowed artery](docs/images/demo.gif)
 
 Nothing on screen is a recording. Every picture, curve and number comes from equations being solved while you watch.
 
@@ -157,6 +157,7 @@ More detail: [docs/architecture.md](docs/architecture.md)
 | `npm run benchmark` | Measure solver speed |
 | `npm run report` | Rebuild the accuracy reports from the measured numbers |
 | `npm run screenshots` | Retake the images in `docs/` (needs `npm run preview` running) |
+| `npm run demo` | Remake the GIF at the top of this page (needs `npm run preview` running, and ffmpeg) |
 | `npm run reference:electricity`<br>`npm run reference:contraction`<br>`npm run reference:blood-flow` | Recompute the Python references (first: `pip install -r scripts/requirements.txt`) |
 
 ## Deploy

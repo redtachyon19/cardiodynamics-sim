@@ -12,7 +12,6 @@ const run = async (p: Page, t: number) => {
 };
 
 const SHOTS: Record<string, [string, (p: Page) => Promise<unknown>]> = {
-  'images/home': ['', (p) => p.waitForTimeout(300)],
   'electricity/images/tissue': ['electricity/tissue/spiral', (p) => run(p, 100)],
   'electricity/images/obstacle': ['electricity/tissue/obstacle', (p) => run(p, 21)],
   'electricity/images/surface': ['electricity/tissue/spiral', async (p) => { await run(p, 90); await p.getByRole('radio', { name: '3D' }).click(); }],
