@@ -43,3 +43,17 @@
 | **Neo-Hookean** | A standard description of a rubber-like material that can stretch a lot |
 | **Finite elements** | Dividing a shape into small pieces to work out how it deforms |
 | **Newton's method** | Solving a hard equation by repeated improvement of a guess |
+
+## Blood flow
+
+| Word | Meaning |
+|---|---|
+| **Navier–Stokes equations** | The equations for how fluids move |
+| **Narrowing** | A place where the artery is less wide. Doctors call it a stenosis |
+| **Wall force** | How hard moving blood rubs along the wall. Also called wall shear stress |
+| **Pressure loss** | Pressure used up in pushing blood through |
+| **Backward zone** | Where blood beside the jet runs the wrong way. Also called flow separation |
+| **Streamline** | A line that blood follows when the flow is steady |
+| **Viscosity** | How sticky a fluid is. Honey has a lot, water little |
+| **Reynolds number** | How strongly a fluid keeps going, compared with how strongly it sticks |
+| **Womersley number** | How fast the flow pulses, compared with how fast friction acts across the artery |

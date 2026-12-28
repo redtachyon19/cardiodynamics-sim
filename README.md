@@ -4,11 +4,11 @@ Three simulations of how a heart works, running live in your browser.
 
 A heartbeat is a chain. An electrical signal spreads through the heart muscle, the signal makes the muscle squeeze, and the squeeze pushes blood through the body. This project has one tab for each link:
 
-| Tab | The question it answers | Physics | Status |
-|---|---|---|---|
-| **Electricity** | How does the signal spread, and how does it go wrong? | Reaction–diffusion | Built |
-| **Contraction** | How does the signal make muscle shorten? | Nonlinear elasticity | Built |
-| **Blood flow** | What happens to blood in a narrowed artery? | Navier–Stokes | Next |
+| Tab | The question it answers | Physics |
+|---|---|---|
+| **Electricity** | How does the signal spread, and how does it go wrong? | Reaction–diffusion |
+| **Contraction** | How does the signal make muscle shorten? | Nonlinear elasticity |
+| **Blood flow** | What happens to blood in a narrowed artery? | Navier–Stokes |
 
 ![The home page](docs/images/home.png)
 
@@ -21,11 +21,12 @@ Nothing on screen is a recording. Every picture, curve and number comes from equ
 1. [Run it](#run-it)
 2. [Electricity](#electricity)
 3. [Contraction](#contraction)
-4. [Can the results be trusted?](#can-the-results-be-trusted)
-5. [How the code is organised](#how-the-code-is-organised)
-6. [Commands](#commands)
-7. [Deploy](#deploy)
-8. [Further reading](#further-reading)
+4. [Blood flow](#blood-flow)
+5. [Can the results be trusted?](#can-the-results-be-trusted)
+6. [How the code is organised](#how-the-code-is-organised)
+7. [Commands](#commands)
+8. [Deploy](#deploy)
+9. [Further reading](#further-reading)
 
 ## Run it
 
@@ -77,6 +78,30 @@ When the signal arrives, muscle fibres pull. The sheet gets shorter along its fi
 
 Full explanation: [docs/contraction](docs/contraction/README.md)
 
+## Blood flow
+
+Blood flows through an artery that you can narrow. The same blood has to pass through a smaller gap, so it speeds up, costs more pressure to push, and rubs harder on the wall. Behind the gap, some of it runs backwards:
+
+| Artery | Top speed | Pressure loss | Force on the wall |
+|---|---|---|---|
+| Healthy | 2.0 | 1.0 | 1.0 |
+| 30% narrower | 2.9 | 1.8 | 6.6 |
+| 50% narrower | 5.1 | 7.1 | 22.7 |
+
+Pressure loss and force are compared with the healthy artery, speed with its average.
+
+![Blood flowing through a narrowed artery](docs/blood-flow/images/severe.png)
+
+**What you can do**
+
+- Change how narrow the artery is, and how long the narrowing is.
+- Make the flow steady, or let it pulse like a heartbeat.
+- Follow particles or streamlines, with wall force and pressure drawn underneath.
+
+**Try this first:** open Blood flow and move *Narrowing* from 0 to 50 percent. Amber hatching marks blood running backwards.
+
+Full explanation: [docs/blood-flow](docs/blood-flow/README.md)
+
 ## Can the results be trusted?
 
 Each solver is compared with something it did not produce: an exact formula, or a second solver written separately in Python. The tests run on every push.
@@ -88,6 +113,8 @@ Each solver is compared with something it did not produce: an exact formula, or 
 | Electricity | Wave speed against a separate cable solver | 0.54% low at the default settings |
 | Contraction | Even pull against the exact formula | Same to 12 digits |
 | Contraction | Uneven pull against a separate finite element solver | Within 0.03% of the sheet's width |
+| Blood flow | Steady and pulsing flow in a straight tube against exact solutions | Within 0.01, where the average speed is 1 |
+| Blood flow | Narrowed artery against a separate finite element solver | Speed within 0.6%, pressure loss within 0.9%, wall force within 3.4% |
 
 This shows that the equations are solved correctly. It does not show that they describe a particular person's heart.
 
@@ -101,9 +128,10 @@ src/
   shared/            charts, controls, colours and styles used by every tab
   electricity/       model/ analysis/ workers/ rendering/ state/ components/ views/
   contraction/       model/ worker/ rendering/ views/
+  blood-flow/        model/ worker/ rendering/ views/
 tests/
-  electricity/  contraction/     checks of the solvers
-  e2e/                           checks of the app in a real browser
+  electricity/  contraction/  blood-flow/     checks of the solvers
+  e2e/                                        checks of the app in a real browser
 scripts/             reference solutions, accuracy studies, images and reports
 results/             the measured numbers behind the docs
 examples/            experiment files you can open in the app
@@ -121,13 +149,13 @@ More detail: [docs/architecture.md](docs/architecture.md)
 | `npm run preview` | Serve the built site |
 | `npm test` | Run the solver tests |
 | `npm run test:e2e` | Run the browser tests (once first: `npx playwright install chromium`) |
-| `npm run validate:electricity`<br>`npm run validate:contraction` | Repeat the accuracy studies, about a minute each |
+| `npm run validate:electricity`<br>`npm run validate:contraction`<br>`npm run validate:blood-flow` | Repeat the accuracy studies, about a minute each |
 | `npm run presets:electricity` | Run every electricity experiment in full and check its outcome |
-| `npm run images:contraction` | Redraw the contraction pictures |
+| `npm run images:contraction`<br>`npm run images:blood-flow` | Redraw the small pictures in the app and docs |
 | `npm run benchmark` | Measure solver speed |
 | `npm run report` | Rebuild the accuracy reports from the measured numbers |
 | `npm run screenshots` | Retake the images in `docs/` (needs `npm run preview` running) |
-| `npm run reference:electricity`<br>`npm run reference:contraction` | Recompute the Python references (first: `pip install -r scripts/requirements.txt`) |
+| `npm run reference:electricity`<br>`npm run reference:contraction`<br>`npm run reference:blood-flow` | Recompute the Python references (first: `pip install -r scripts/requirements.txt`) |
 
 ## Deploy
 

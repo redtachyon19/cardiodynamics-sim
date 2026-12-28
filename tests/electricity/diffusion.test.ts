@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildTissue, makeGrid, locate } from '../../src/electricity/model/grid.ts';
 import { applyDiffusion, buildConductance } from '../../src/electricity/model/diffusion.ts';
-import { mulberry32 } from '../../src/electricity/model/rng.ts';
+import { mulberry32 } from '../../src/shared/random.ts';
 import type { ExperimentConfig } from '../../src/electricity/model/types.ts';
 import { heatEquationError } from '../../scripts/electricity/studies.ts';
 import { diffuse, maxAbsDiff, smallConfig, sum } from './helpers.ts';

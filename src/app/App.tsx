@@ -5,6 +5,7 @@ import { SPIRAL } from './spiralPath.ts';
 
 const Electricity = lazy(() => import('../electricity/Electricity.tsx'));
 const Contraction = lazy(() => import('../contraction/Contraction.tsx'));
+const BloodFlow = lazy(() => import('../blood-flow/BloodFlow.tsx'));
 
 export function App() {
   const [route, setRoute] = useState(() => parseRoute(location.hash));
@@ -42,11 +43,9 @@ export function App() {
         {route.sim === null && <Home />}
         <Suspense fallback={<p className="loading">Loading…</p>}>
           {route.sim === 'electricity' && <Electricity page={route.page} arg={route.arg} />}
+          {route.sim === 'blood-flow' && <BloodFlow page={route.page} arg={route.arg} />}
           {route.sim === 'contraction' && <Contraction page={route.page} arg={route.arg} />}
         </Suspense>
-        {route.sim === 'blood-flow' && (
-          <div className="page empty-sim"><h1>{sim!.name}</h1><p className="lede">This simulation is not built yet.</p><a href="#/electricity">Open Electricity</a></div>
-        )}
       </main>
       <footer className="model-card">Educational models in simplified units. Not for medical use.</footer>
     </div>

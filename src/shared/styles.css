@@ -232,15 +232,15 @@ table.data small { display: block; color: var(--ink2); font-size: 12px; }
 .colorbar i { width: 110px; height: 10px; border-radius: 2px; }
 .colorbar b { font: 12px var(--mono); }
 .colorbar span { color: var(--ink); }
+.back-key { color: var(--ink); border-bottom: 3px solid #F2B84B; }
 .elapsed { appearance: none; flex: 1; min-width: 60px; height: 3px; border: 0; border-radius: 2px; background: linear-gradient(90deg, var(--accent) var(--f), var(--line2) var(--f)); }
 .elapsed::-webkit-progress-bar, .elapsed::-webkit-progress-value { background: none; }
 .elapsed::-moz-progress-bar { background: none; }
 .stack { padding: 8px 0 2px; }
 
 .home { max-width: 1160px; width: 100%; margin: 0 auto; padding: 44px 24px 40px; }
-.home h1, .empty-sim h1 { font-size: 30px; line-height: 1.2; }
+.home h1 { font-size: 30px; line-height: 1.2; }
 .home .lede { font-size: 16px; line-height: 1.55; margin: 10px 0 28px; }
-.empty-sim { padding: 44px 24px; }
 .cards { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .cards a { display: flex; flex-direction: column; height: 100%; padding-bottom: 16px; color: var(--ink); text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .cards a:hover { border-color: #5C738C; background: #16212F; }

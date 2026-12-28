@@ -20,9 +20,12 @@
     "reference:contraction": "python3 scripts/contraction/reference.py",
     "validate:contraction": "node scripts/contraction/validate.ts",
     "images:contraction": "node scripts/contraction/images.ts",
+    "reference:blood-flow": "python3 scripts/blood-flow/reference.py",
+    "validate:blood-flow": "node scripts/blood-flow/validate.ts",
+    "images:blood-flow": "node scripts/blood-flow/images.ts",
     "benchmark": "node scripts/electricity/benchmark.ts",
     "screenshots": "node scripts/screenshots.ts",
-    "report": "node scripts/electricity/report.ts && node scripts/contraction/report.ts"
+    "report": "node scripts/electricity/report.ts && node scripts/contraction/report.ts && node scripts/blood-flow/report.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

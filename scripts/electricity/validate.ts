@@ -5,7 +5,7 @@ import { presetById } from '../../src/electricity/model/presets/index.ts';
 import { SOLVER_VERSION } from '../../src/electricity/model/types.ts';
 import { buildTissue, makeGrid } from '../../src/electricity/model/grid.ts';
 import { applyDiffusion, buildConductance } from '../../src/electricity/model/diffusion.ts';
-import { mulberry32 } from '../../src/electricity/model/rng.ts';
+import { mulberry32 } from '../../src/shared/random.ts';
 import { detectActionPotentials } from '../../src/electricity/analysis/activation.ts';
 import { leadSignal, leadSignalEdgeForm, leadWeights } from '../../src/electricity/analysis/lead.ts';
 import { diffuse, smallConfig, stripConfig, sum } from '../../tests/electricity/helpers.ts';

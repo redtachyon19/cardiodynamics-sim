@@ -1,5 +1,5 @@
 import type { ExperimentConfig, Shape, Texture } from './types.ts';
-import { mulberry32 } from './rng.ts';
+import { mulberry32 } from '../../shared/random.ts';
 
 export interface Grid {
   nx: number;

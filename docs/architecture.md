@@ -36,4 +36,4 @@ The worker and playback code for newer tabs is shared: `src/shared/simWorker.ts`
 
 ## Tools
 
-TypeScript, React, Vite, Vitest and Playwright. Charts use uPlot and equations use KaTeX. The fields are drawn directly with Canvas and WebGL. The independent references use Python with NumPy and SciPy, and scikit-fem for the contraction reference.
+TypeScript, React, Vite, Vitest and Playwright. Charts use uPlot and equations use KaTeX. The fields are drawn directly with Canvas and WebGL. The independent references use Python with NumPy and SciPy, and scikit-fem for the contraction and blood flow references.

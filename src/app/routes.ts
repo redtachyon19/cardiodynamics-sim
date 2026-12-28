@@ -1,7 +1,7 @@
 export const SIMS = [
   { id: 'electricity', name: 'Electricity', pages: [['tissue', 'Tissue'], ['cell', 'Single cell'], ['compare', 'Compare'], ['methods', 'Methods']] },
   { id: 'contraction', name: 'Contraction', pages: [['simulation', 'Simulation'], ['methods', 'Methods']] },
-  { id: 'blood-flow', name: 'Blood flow', pages: [] },
+  { id: 'blood-flow', name: 'Blood flow', pages: [['simulation', 'Simulation'], ['methods', 'Methods']] },
 ] as const satisfies readonly { id: string; name: string; pages: readonly (readonly [string, string])[] }[];
 
 export type SimId = (typeof SIMS)[number]['id'];

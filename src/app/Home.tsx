@@ -1,11 +1,11 @@
 import type { SimId } from './routes.ts';
 
-const CARDS: { id: SimId; step: string; title: string; text: string; physics: string; ready: boolean }[] = [
-  { id: 'electricity', step: 'The signal', title: 'Electricity', ready: true, physics: 'Reaction–diffusion',
+const CARDS: { id: SimId; step: string; title: string; text: string; physics: string }[] = [
+  { id: 'electricity', step: 'The signal', title: 'Electricity', physics: 'Reaction–diffusion',
     text: 'An electrical wave spreads from cell to cell and tells the muscle to contract. Block it, slow it down, or turn it into a spiral.' },
-  { id: 'contraction', step: 'The squeeze', title: 'Contraction', ready: true, physics: 'Nonlinear elasticity',
+  { id: 'contraction', step: 'The squeeze', title: 'Contraction', physics: 'Nonlinear elasticity',
     text: 'The signal makes muscle fibres pull, and the sheet shortens and thickens. See why a spiral stops it from squeezing properly.' },
-  { id: 'blood-flow', step: 'The flow', title: 'Blood flow', ready: false, physics: 'Navier–Stokes',
+  { id: 'blood-flow', step: 'The flow', title: 'Blood flow', physics: 'Navier–Stokes',
     text: 'Blood moves through an artery. Narrow it and see what happens to speed, pressure and the force on the wall.' },
 ];
 
@@ -18,11 +18,11 @@ export function Home() {
         {CARDS.map((c) => (
           <li key={c.id}>
             <a href={`#/${c.id}`}>
-              {c.ready && <img src={`./home/${c.id}.png`} alt="" width="960" height="600" />}
+              <img src={`./home/${c.id}.png`} alt="" width="960" height="600" />
               <span className="step">{c.step}</span>
               <h2>{c.title}</h2>
               <p>{c.text}</p>
-              <small>{c.physics}{!c.ready && '. Not built yet'}</small>
+              <small>{c.physics}</small>
             </a>
           </li>
         ))}
