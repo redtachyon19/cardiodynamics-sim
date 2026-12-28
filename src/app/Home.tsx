@@ -3,8 +3,8 @@ import type { SimId } from './routes.ts';
 const CARDS: { id: SimId; step: string; title: string; text: string; physics: string; ready: boolean }[] = [
   { id: 'electricity', step: 'The signal', title: 'Electricity', ready: true, physics: 'Reaction–diffusion',
     text: 'An electrical wave spreads from cell to cell and tells the muscle to contract. Block it, slow it down, or turn it into a spiral.' },
-  { id: 'contraction', step: 'The squeeze', title: 'Contraction', ready: false, physics: 'Nonlinear elasticity',
-    text: 'The signal makes muscle fibres pull, and the tissue shortens, thickens and twists.' },
+  { id: 'contraction', step: 'The squeeze', title: 'Contraction', ready: true, physics: 'Nonlinear elasticity',
+    text: 'The signal makes muscle fibres pull, and the sheet shortens and thickens. See why a spiral stops it from squeezing properly.' },
   { id: 'blood-flow', step: 'The flow', title: 'Blood flow', ready: false, physics: 'Navier–Stokes',
     text: 'Blood moves through an artery. Narrow it and see what happens to speed, pressure and the force on the wall.' },
 ];

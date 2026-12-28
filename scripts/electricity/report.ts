@@ -1,19 +1,12 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { exponent as e, fixed as f, loadResults, percent as pct, table, writeDoc } from '../lib/report.ts';
 
-const root = fileURLToPath(new URL('../..', import.meta.url));
-const load = (n: string) => JSON.parse(readFileSync(`${root}results/electricity/${n}.json`, 'utf8'));
+const load = (n: string) => loadResults(`electricity/${n}`);
 const v = load('validation'), cable = load('cable_reference'), presets = load('presets'), bench = load('benchmark');
-const table = (head: string[], rows: (string | number)[][]) =>
-  [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
-const f = (x: number | null, d = 4) => (x === null ? '–' : x.toFixed(d));
-const e = (x: number) => (x === 0 ? '0' : x.toExponential(2));
-const pct = (x: number) => `${(100 * x).toFixed(2)}%`;
 const ref = cable.extrapolated;
 const g = v.planarGrid, d = v.planarDt;
 const dt0 = 2 * d.at(-1).cv - d.at(-2).cv;
 
-writeFileSync(`${root}docs/electricity/validation.md`, `# Electricity: accuracy report
+writeDoc('electricity/validation', `# Electricity: accuracy report
 
 [Documentation](../README.md) / [Electricity](README.md) / Accuracy report
 
@@ -110,4 +103,3 @@ ${table(['Grid', 'dt', 'Steps per second', 'Model time per second', 'ns per cell
 - **Speed bias.** Planar speed was first computed from the requested probe coordinates, while u is sampled at cell centres. This gave errors of up to about 1%. The comparison with the cable reference exposed it; speed now uses the sampled positions.
 - **Runaway recovery.** Testing the corners of the parameter ranges showed that v can diverge when u stays above 1 + a. An adaptive SciPy solver diverges as well, so it is a property of the equations. The accepted ranges were narrowed to avoid it.
 `);
-console.log('wrote docs/electricity/validation.md');

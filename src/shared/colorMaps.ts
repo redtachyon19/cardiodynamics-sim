@@ -33,3 +33,7 @@ export function lightness([r, g, b]: RGB): number {
   const y = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
   return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
 }
+
+export function gradient(name: ColorMapName): string {
+  return Array.from({ length: 9 }, (_, i) => css(name, i / 8)).join(', ');
+}

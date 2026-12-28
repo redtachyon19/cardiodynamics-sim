@@ -7,7 +7,7 @@ import { uniformBetween } from '../../src/electricity/analysis/metrics.ts';
 import { findSingularities } from '../../src/electricity/analysis/phase.ts';
 import { locate } from '../../src/electricity/model/grid.ts';
 import { SOLVER_VERSION } from '../../src/electricity/model/types.ts';
-import { crop, montage, rasterField, writePng, type Raster } from '../lib/png.ts';
+import { crop, montage, rasterField, shrink, writePng, type Raster } from '../lib/png.ts';
 import { separation } from './studies.ts';
 import { runSections } from '../lib/parallel.ts';
 
@@ -48,7 +48,7 @@ function verify(id: string) {
       if (tips.length === 1) { withTip++; tipX += tips[0].x; tipY += tips[0].y; }
     }
   }
-  writePng(`${root}public/electricity/${id}.png`, rasterField2(images.get(thumb)!));
+  writePng(`${root}public/electricity/${id}.png`, shrink(images.get(thumb)!));
   writePng(`${root}docs/electricity/images/${id}-frames.png`, montage(strip.map((t) => images.get(t)!)));
 
   const probes = c.probes.map((p, i) => {
@@ -86,15 +86,6 @@ function verify(id: string) {
     id, name: c.name, verified: ok, observed, dt: e.dt, grid: `${e.grid.nx} x ${e.grid.ny}`, tEnd: c.time.tEnd,
     activatedFraction: r2(e.activatedFraction()), ...(reentrant ? {} : { planarEstimateAB: planarSpeed }), probes, ...extra,
   };
-}
-
-function rasterField2(f: Raster): Raster {
-  const w = f.w / 2, h = f.h / 2, rgb = new Uint8Array(w * h * 3);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) {
-    const at = (a: number, b: number) => f.rgb[((2 * y + b) * f.w + 2 * x + a) * 3 + c];
-    rgb[(y * w + x) * 3 + c] = (at(0, 0) + at(1, 0) + at(0, 1) + at(1, 1)) / 4;
-  }
-  return { w, h, rgb };
 }
 
 if (process.argv[2]) {

@@ -30,3 +30,16 @@
 | **Phase singularity** | The point at the centre of a spiral |
 | **Isochrone** | A line joining spots that fired at the same time |
 | **Virtual lead** | A signal calculated from the whole sheet, as two electrodes above it would sense it. Not an ECG |
+
+## Contraction
+
+| Word | Meaning |
+|---|---|
+| **Fibre** | A strand of muscle. It pulls along its own length |
+| **Tension, T** | How hard the fibres pull, compared with the stiffness of the sheet |
+| **Shortening** | How much shorter the fibres are than at rest |
+| **Squeeze** | The swing in shortening over one beat |
+| **Elastic** | Springs back when the force is removed |
+| **Neo-Hookean** | A standard description of a rubber-like material that can stretch a lot |
+| **Finite elements** | Dividing a shape into small pieces to work out how it deforms |
+| **Newton's method** | Solving a hard equation by repeated improvement of a guess |

@@ -6,5 +6,7 @@ Start with the [main README](../README.md) if you have not read it.
 |---|---|
 | [Electricity](electricity/README.md) | What the model is, how it is solved, what it cannot do |
 | [Electricity: accuracy report](electricity/validation.md) | Every measured check, with tables |
+| [Contraction](contraction/README.md) | How the signal deforms a muscle sheet, and why timing matters |
+| [Contraction: accuracy report](contraction/validation.md) | Every measured check, with tables |
 | [Architecture](architecture.md) | How the code fits together |
 | [Glossary](glossary.md) | What the words mean |

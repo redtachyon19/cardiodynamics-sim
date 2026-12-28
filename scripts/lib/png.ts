@@ -47,6 +47,15 @@ export function crop(f: Raster, x0: number, y0: number, w: number, h: number): R
   return { w, h, rgb };
 }
 
+export function shrink(f: Raster): Raster {
+  const w = f.w >> 1, h = f.h >> 1, rgb = new Uint8Array(w * h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) {
+    const at = (a: number, b: number) => f.rgb[((2 * y + b) * f.w + 2 * x + a) * 3 + c];
+    rgb[(y * w + x) * 3 + c] = (at(0, 0) + at(1, 0) + at(0, 1) + at(1, 1)) / 4;
+  }
+  return { w, h, rgb };
+}
+
 export function writePng(path: string, { w, h, rgb }: Raster): void {
   const raw = Buffer.alloc((w * 3 + 1) * h);
   for (let y = 0; y < h; y++) Buffer.from(rgb.buffer, y * w * 3, w * 3).copy(raw, y * (w * 3 + 1) + 1);

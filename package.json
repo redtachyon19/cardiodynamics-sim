@@ -17,9 +17,12 @@
     "reference:electricity": "python3 scripts/electricity/reference.py && python3 scripts/electricity/cable_reference.py",
     "presets:electricity": "node scripts/electricity/verify_presets.ts",
     "validate:electricity": "node scripts/electricity/validate.ts",
+    "reference:contraction": "python3 scripts/contraction/reference.py",
+    "validate:contraction": "node scripts/contraction/validate.ts",
+    "images:contraction": "node scripts/contraction/images.ts",
     "benchmark": "node scripts/electricity/benchmark.ts",
     "screenshots": "node scripts/screenshots.ts",
-    "report": "node scripts/electricity/report.ts"
+    "report": "node scripts/electricity/report.ts && node scripts/contraction/report.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

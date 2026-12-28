@@ -1,6 +1,6 @@
 export const SIMS = [
   { id: 'electricity', name: 'Electricity', pages: [['tissue', 'Tissue'], ['cell', 'Single cell'], ['compare', 'Compare'], ['methods', 'Methods']] },
-  { id: 'contraction', name: 'Contraction', pages: [] },
+  { id: 'contraction', name: 'Contraction', pages: [['simulation', 'Simulation'], ['methods', 'Methods']] },
   { id: 'blood-flow', name: 'Blood flow', pages: [] },
 ] as const satisfies readonly { id: string; name: string; pages: readonly (readonly [string, string])[] }[];
 

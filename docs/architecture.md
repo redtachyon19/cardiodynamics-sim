@@ -4,7 +4,7 @@
 
 ## The main idea
 
-Each simulation is a folder that does not depend on the others, and inside it the physics does not depend on the interface.
+Each simulation is a folder of its own, and inside it the physics does not depend on the interface. The only link between folders is that Contraction reuses the Electricity solver for its signal.
 
 ```mermaid
 flowchart LR
@@ -25,6 +25,8 @@ Because `model/` contains no browser code, the tests and studies run exactly the
 
 If your device is slow, playback slows down. The timestep, and so the result, never changes.
 
+The worker and playback code for newer tabs is shared: `src/shared/simWorker.ts` and `src/shared/simClient.ts`. A new simulation supplies its solver, its settings and a drawing function.
+
 ## Rules the code follows
 
 - Results are never adjusted to look better. If a solver leaves its valid range, it stops and says so.
@@ -34,4 +36,4 @@ If your device is slow, playback slows down. The timestep, and so the result, ne
 
 ## Tools
 
-TypeScript, React, Vite, Vitest and Playwright. Charts use uPlot and equations use KaTeX. The fields are drawn directly with Canvas and WebGL. The independent references use Python with NumPy and SciPy.
+TypeScript, React, Vite, Vitest and Playwright. Charts use uPlot and equations use KaTeX. The fields are drawn directly with Canvas and WebGL. The independent references use Python with NumPy and SciPy, and scikit-fem for the contraction reference.
