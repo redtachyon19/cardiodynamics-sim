@@ -18,3 +18,20 @@ test('the home page fits a phone', async ({ browser }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.close();
 });
+
+test('switching tabs while a simulation runs causes no errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/#/contraction');
+  for (const name of ['Blood flow', 'Contraction', 'Electricity', 'Blood flow', 'Contraction', 'Electricity']) {
+    await expect(async () => {
+      const start = page.locator('.transport').getByRole('button', { name: /^(Run|Resume)$/ });
+      if (await start.isVisible()) await start.click({ timeout: 500 });
+      await expect(page.locator('.transport .status')).toHaveText('Running', { timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
+    await page.waitForTimeout(400);
+    await page.locator('.sims').getByRole('link', { name }).click();
+    await expect(page.locator('.sims a[aria-current]')).toHaveText(name);
+  }
+  expect(errors).toEqual([]);
+});

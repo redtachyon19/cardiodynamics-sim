@@ -13,8 +13,9 @@ export function SimCanvas({ label, draw, subscribe }: {
     let id = 0;
     const paint = () => {
       id = 0;
-      const el = canvas.current!, dpr = Math.min(1.5, devicePixelRatio || 1);
-      const w = Math.round(host.current!.clientWidth * dpr), h = Math.round(host.current!.clientHeight * dpr);
+      if (!host.current || !canvas.current) return;
+      const el = canvas.current, dpr = Math.min(1.5, devicePixelRatio || 1);
+      const w = Math.round(host.current.clientWidth * dpr), h = Math.round(host.current.clientHeight * dpr);
       if (w < 2 || h < 2) return;
       if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
       const ctx = el.getContext('2d')!;
