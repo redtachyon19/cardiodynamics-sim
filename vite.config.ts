@@ -6,5 +6,5 @@ export default defineConfig({
   plugins: [react()],
   worker: { format: 'es' },
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },
-  test: { include: ['tests/{unit,numerical,integration}/**/*.test.ts'] },
+  test: { include: ['tests/**/*.test.ts'] },
 });

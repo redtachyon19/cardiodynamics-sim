@@ -1,83 +1,52 @@
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
-import { LabController } from '../state/lab.ts';
-import { presetById } from '../simulation/presets/index.ts';
-import { Lab } from '../views/Lab.tsx';
-import { ExportMenu } from '../components/ExportMenu.tsx';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Home } from './Home.tsx';
+import { parseRoute, SIMS } from './routes.ts';
 import { SPIRAL } from './spiralPath.ts';
 
-const CellLab = lazy(() => import('../views/CellLab.tsx'));
-const Analysis = lazy(() => import('../views/Analysis.tsx'));
-const Methods = lazy(() => import('../views/Methods.tsx'));
-
-const ROUTES = [
-  ['lab', 'Tissue'],
-  ['cell', 'Single cell'],
-  ['compare', 'Compare'],
-  ['methods', 'Methods'],
-] as const;
-type Route = (typeof ROUTES)[number][0];
-
-const parse = (): { route: Route; arg?: string } => {
-  const [r, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  return { route: ROUTES.find(([id]) => id === r)?.[0] ?? 'lab', arg };
-};
-
-let shared: LabController | null = null;
-function controller(): LabController {
-  if (!shared) {
-    shared = new LabController();
-    const { route, arg } = parse();
-    let config = presetById('planar');
-    try { if (route === 'lab' && arg) config = presetById(arg); } catch { }
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    shared.load(config, route === 'lab' && !still);
-  }
-  return shared;
-}
+const Electricity = lazy(() => import('../electricity/Electricity.tsx'));
 
 export function App() {
-  const ctrl = controller();
-  const s = useSyncExternalStore(ctrl.onState, ctrl.getState);
-  const [{ route }, setRoute] = useState(parse);
+  const [route, setRoute] = useState(() => parseRoute(location.hash));
   useEffect(() => {
-    const f = () => setRoute(parse());
+    const f = () => setRoute(parseRoute(location.hash));
     addEventListener('hashchange', f);
     return () => removeEventListener('hashchange', f);
   }, []);
-  useEffect(() => {
-    if (route !== 'lab' && ctrl.getState().state === 'running') ctrl.pause();
-    window.scrollTo(0, 0);
-  }, [route, ctrl]);
+  useEffect(() => { window.scrollTo(0, 0); }, [route.sim, route.page]);
+  const sim = SIMS.find((s) => s.id === route.sim);
+  const pages: readonly (readonly [string, string])[] = sim?.pages ?? [];
 
   return (
-    <div className={`app app-${route}`}>
+    <div className={`app ${pages[0]?.[0] === route.page ? 'app-full' : ''}`}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <header className="top">
-        <a className="brand" href="#/lab">
+        <a className="brand" href="#/">
           <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
             <path d={SPIRAL} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
-          <span>Cardiac Dynamics Lab</span>
+          <span>Cardiodynamics Sim</span>
         </a>
-        <nav aria-label="Views">
-          {ROUTES.map(([id, label]) => (
-            <a key={id} href={`#/${id}`} aria-current={route === id ? 'page' : undefined}>{label}</a>
-          ))}
+        <nav className="sims" aria-label="Simulations">
+          {SIMS.map((s) => <a key={s.id} href={`#/${s.id}`} aria-current={route.sim === s.id ? 'true' : undefined}>{s.name}</a>)}
         </nav>
-        {route === 'lab' && <div className="top-right"><ExportMenu ctrl={ctrl} s={s} /></div>}
+        <div className="top-right" id="top-right">
+          {pages.length > 0 && (
+            <nav className="pages" aria-label={`${sim!.name} pages`}>
+              {pages.map(([id, label]) => <a key={id} href={`#/${sim!.id}/${id}`} aria-current={route.page === id ? 'page' : undefined}>{label}</a>)}
+            </nav>
+          )}
+        </div>
       </header>
       <main id="main" tabIndex={-1}>
-        {route === 'lab' ? <Lab ctrl={ctrl} s={s} /> : (
-          <Suspense fallback={<p className="loading">Loading…</p>}>
-            {route === 'cell' && <CellLab />}
-            {route === 'compare' && <Analysis current={s.run?.config ?? null} />}
-            {route === 'methods' && <Methods />}
-          </Suspense>
+        {route.sim === null && <Home />}
+        <Suspense fallback={<p className="loading">Loading…</p>}>
+          {route.sim === 'electricity' && <Electricity page={route.page} arg={route.arg} />}
+        </Suspense>
+        {(route.sim === 'contraction' || route.sim === 'blood-flow') && (
+          <div className="page empty-sim"><h1>{sim!.name}</h1><p className="lede">This simulation is not built yet.</p><a href="#/electricity">Open Electricity</a></div>
         )}
       </main>
-      <footer className="model-card">
-        Educational computational model. Not validated for clinical use. All quantities are in normalized model units.
-      </footer>
+      <footer className="model-card">Educational models in simplified units. Not for medical use.</footer>
     </div>
   );
 }

@@ -1,101 +1,119 @@
-# Cardiac Dynamics Lab
+# Cardiodynamics Sim
 
-A browser laboratory for waves in excitable tissue. It solves the Aliev–Panfilov reaction–diffusion equations live, lets you change the tissue and the stimuli, and measures what happens.
+Three simulations of how a heart works, running live in your browser.
 
-![Spiral reentry developing in the lab](docs/images/demo.gif)
+A heartbeat is a chain. An electrical signal spreads through the heart muscle, the signal makes the muscle squeeze, and the squeeze pushes blood through the body. This project has one tab for each link:
 
-**The question:** how do local excitation, recovery and electrical coupling produce organized waves, conduction block and reentry? And how does that activity appear at a virtual recording lead?
+| Tab | The question it answers | Physics | Status |
+|---|---|---|---|
+| **Electricity** | How does the signal spread, and how does it go wrong? | Reaction–diffusion | Built |
+| **Contraction** | How does the signal make muscle shorten? | Nonlinear elasticity | Next |
+| **Blood flow** | What happens to blood in a narrowed artery? | Navier–Stokes | Planned |
 
-Every field, trace and number on screen comes from the running solver. Nothing is prerecorded.
+![The Electricity tab showing a spiral wave](docs/electricity/images/tissue.png)
 
-> Educational computational model. Not validated for clinical use. All quantities are in normalized model units.
+Nothing on screen is a recording. Every picture, curve and number comes from equations being solved while you watch.
+
+> These are teaching models in simplified units. They are not medical tools, and the three tabs are separate models, not one connected heart.
+
+## Contents
+
+1. [Run it](#run-it)
+2. [Electricity](#electricity)
+3. [Can the results be trusted?](#can-the-results-be-trusted)
+4. [How the code is organised](#how-the-code-is-organised)
+5. [Commands](#commands)
+6. [Deploy](#deploy)
+7. [Further reading](#further-reading)
 
 ## Run it
 
-Needs Node 22.18 or later.
+You need [Node.js](https://nodejs.org) 22.18 or later.
 
 ```bash
 npm ci
-npm run dev        # development server
-npm run build      # static site in dist/
-npm run preview    # serve the build
+npm run dev
 ```
 
-`dist/` works from any static host and any path. For GitHub Pages, set **Settings > Pages > Source** to "GitHub Actions" and start the **Deploy to GitHub Pages** workflow by hand.
+Open the address it prints. There is no account, server or database.
 
-## What you can do
+## Electricity
 
-| View | Contents |
+Heart muscle cells pass an electrical signal to their neighbours, a bit like a row of falling dominoes that stand themselves back up. While a cell is standing back up it cannot fall again. That short pause normally keeps the signal moving one way. When it fails, the signal can curl into a **spiral** that keeps re-exciting the tissue, the pattern behind some dangerous heart rhythms.
+
+**What you can do**
+
+- Pick one of eight experiments, from a single wave to a sustained spiral.
+- Click the tissue to stimulate it, or draw an obstacle or a slow region.
+- Read the signal at up to four probes, and replay any moment.
+- Compare two runs side by side, or study one cell on its own.
+
+**Try this first:** open Electricity, choose *Spiral reentry*, set the speed to *Max* and watch the second stimulus at time 47 break the wave.
+
+Full explanation: [docs/electricity](docs/electricity/README.md)
+
+## Can the results be trusted?
+
+Each solver is compared with something it did not produce: an exact formula, or a second solver written separately in Python. The tests run on every push.
+
+| Simulation | Check | Result |
+|---|---|---|
+| Electricity | Diffusion against the exact solution | Error falls 4× when the grid spacing is halved, as it should |
+| Electricity | Tissue with an obstacle against a separate SciPy solver | Error halves when the timestep is halved, as it should |
+| Electricity | Wave speed against a separate cable solver | 0.54% low at the default settings |
+
+This shows that the equations are solved correctly. It does not show that they describe a particular person's heart.
+
+## How the code is organised
+
+Each simulation has a folder with the same name everywhere in the repository.
+
+```text
+src/
+  app/               page header, home page, routing
+  shared/            charts, controls, colours and styles used by every tab
+  electricity/
+    model/           the equations and the solver, no browser code
+    analysis/        speed, activation time, virtual lead
+    workers/         runs the solver off the main thread
+    rendering/       draws the tissue
+    state/  components/  views/     the interface
+tests/electricity/   checks of the solver
+tests/e2e/           checks of the app in a real browser
+scripts/electricity/ reference solutions, studies and reports
+results/electricity/ the measured numbers behind the docs
+examples/            experiment files you can open in the app
+docs/                explanations, one folder per simulation
+```
+
+More detail: [docs/architecture.md](docs/architecture.md)
+
+## Commands
+
+| Command | What it does |
 |---|---|
-| **Tissue** | Eight experiments. Excitation, recovery, activation time and coupling fields, plus a 3D surface of u. Add stimuli, obstacles and slow regions by pointing. Up to four movable probes, movable lead electrodes, replay of stored frames, export and import |
-| **Single cell** | The same equations without coupling: two-pulse experiment, phase plane with nullclines, recovery scan |
-| **Compare** | Two runs that differ in one property, advanced to the same model time |
-| **Methods** | Equations, discretization, definitions, measured verification results, limitations |
+| `npm run dev` | Start the app for development |
+| `npm run build` | Type-check and build the site into `dist/` |
+| `npm run preview` | Serve the built site |
+| `npm test` | Run the solver tests |
+| `npm run test:e2e` | Run the browser tests (once first: `npx playwright install chromium`) |
+| `npm run validate:electricity` | Repeat the accuracy studies, about a minute |
+| `npm run presets:electricity` | Run every experiment in full and check its outcome |
+| `npm run benchmark` | Measure solver speed |
+| `npm run report` | Rebuild the accuracy reports from the measured numbers |
+| `npm run screenshots` | Retake the images in `docs/` (needs `npm run preview` running) |
+| `npm run reference:electricity` | Recompute the Python references (first: `pip install -r scripts/requirements.txt`) |
 
-![Wave passing an insulating obstacle](docs/images/lab-obstacle.png)
+## Deploy
 
-![Height surface of a spiral wave](docs/images/surface-spiral.png)
+The build is a folder of static files, so any static host works. `wrangler.jsonc` holds the settings for Cloudflare Workers:
 
-## Model and method
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
 
-```text
-du/dt = div(D grad u) - k u (u - a)(u - 1) - u v + I_stim
-dv/dt = -(epsilon0 + mu1 v / (u + mu2)) (v + k u (u - a - 1))
-```
+## Further reading
 
-Conservative finite-volume fluxes with no-flux edges and obstacles, forward Euler in double precision, automatic timestep limit. Details: [model](docs/MODEL.md), [numerical methods](docs/NUMERICAL_METHODS.md), [limitations](docs/LIMITATIONS.md), [design](docs/DESIGN.md).
-
-## Verification
-
-Measured results, in full in [docs/VALIDATION.md](docs/VALIDATION.md):
-
-- Second-order convergence in space against the exact heat-equation solution (orders 2.04, 1.99, 2.00).
-- First-order convergence in time against independent SciPy solutions, for a single cell and for tissue with an obstacle.
-- Planar wave speed 1.58363 when extrapolated to dt = 0, against 1.58364 from an independent cable solver on the same spacing. At the default settings the speed is 0.54% below the fully converged value.
-- All eight presets verified over their whole observation window. The spiral keeps rotating for 252 time units after the last stimulus, with a period that agrees within 0.4% across three grids.
-
-This shows that the equations are solved correctly. It does not show that they describe a particular heart.
-
-```bash
-npm test                  # unit, numerical and integration tests
-npm run test:e2e          # browser tests (once: npx playwright install chromium)
-npm run validate          # refinement studies, about 1 minute on 4 cores
-npm run presets:verify    # full preset runs and thumbnails, about 1 minute
-npm run benchmark         # solver throughput
-npm run report            # rebuild docs/VALIDATION.md from the results
-
-pip install -r scripts/requirements.txt
-npm run reference                      # independent SciPy references
-python3 scripts/verify_convergence.py  # independent cable reference
-```
-
-## Structure
-
-```text
-src/simulation/      equations, grid, fluxes, time stepping, engine, workers, presets
-src/analysis/        activation, action potentials, speed, lead, phase, export
-src/visualization/   field, contour and surface rendering, colour maps
-src/state/           worker client, traces, replay
-src/views/, src/components/   interface
-scripts/             Python references, validation, benchmark, report
-tests/               unit, numerical, integration, e2e
-examples/            extra recipes and measured results
-```
-
-`simulation/` and `analysis/` run headless in Node; the interface only displays their output.
-
-## 90-second demo
-
-1. Open the lab. The planar wave starts by itself; watch probes A and B fire in order.
-2. Point at the field to read u and v. The lower chart is the virtual lead, computed from the same state.
-3. Choose **Insulating obstacle**, then **Activation**, to see the wave bend around the disc.
-4. Open **Compare** for the measured delay: probe B activates 1.88 time units later than in uniform tissue.
-5. Choose **Spiral reentry** with speed **Max**, then switch to **3D**.
-6. Open **Methods** and scroll to Verification.
-
-## References
-
-1. R. R. Aliev, A. V. Panfilov (1996). A simple two-variable model of cardiac excitation. *Chaos, Solitons & Fractals* 7(3), 293–301. [doi:10.1016/0960-0779(95)00089-5](https://doi.org/10.1016/0960-0779(95)00089-5)
-2. Multiparametric analysis of geometric features of fibrotic textures leading to cardiac arrhythmias (2021). [PMC8548304](https://pmc.ncbi.nlm.nih.gov/articles/PMC8548304/)
-3. openCARP, [Lead field ECG](https://opencarp.org/documentation/examples/02_ep_tissue/09_leadfield)
-4. openCARP, [Getting started](https://opencarp.org/getting-started)
+- [Documentation index](docs/README.md)
+- [Glossary](docs/glossary.md), for any word you do not know

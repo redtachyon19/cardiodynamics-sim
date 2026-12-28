@@ -1,7 +1,7 @@
 import { deflateSync, crc32 } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
-import type { SimulationEngine } from '../../src/simulation/engine.ts';
-import { lut, type ColorMapName } from '../../src/visualization/colorMaps.ts';
+import type { SimulationEngine } from '../../src/electricity/model/engine.ts';
+import { lut, type ColorMapName } from '../../src/shared/colorMaps.ts';
 
 export interface Raster { w: number; h: number; rgb: Uint8Array }
 
@@ -38,6 +38,12 @@ export function montage(frames: Raster[], gap = 8): Raster {
     for (let y = 0; y < h; y++) rgb.set(f.rgb.subarray(y * f.w * 3, (y + 1) * f.w * 3), (y * w + x0) * 3);
     x0 += f.w + gap;
   }
+  return { w, h, rgb };
+}
+
+export function crop(f: Raster, x0: number, y0: number, w: number, h: number): Raster {
+  const rgb = new Uint8Array(w * h * 3);
+  for (let y = 0; y < h; y++) rgb.set(f.rgb.subarray(((y + y0) * f.w + x0) * 3, ((y + y0) * f.w + x0 + w) * 3), y * w * 3);
   return { w, h, rgb };
 }
 
