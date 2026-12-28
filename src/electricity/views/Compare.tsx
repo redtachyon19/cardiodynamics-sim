@@ -7,6 +7,7 @@ import { findProblems } from '../model/validate.ts';
 import { detectActionPotentials } from '../analysis/activation.ts';
 import { drawField, FieldImage, scaleFor, type FieldKind } from '../rendering/fieldRenderer.ts';
 import { Choice } from '../../shared/controls.tsx';
+import { Select } from '../../shared/Select.tsx';
 import { TraceChart } from '../../shared/TraceChart.tsx';
 import { fixed } from '../../shared/format.ts';
 import { PROBE_COLORS } from '../../shared/theme.ts';
@@ -87,12 +88,10 @@ export default function Compare({ current }: { current: ExperimentConfig | null 
           <h1>Compare</h1>
           <p className="lede">Two runs with the same stimulus, grid and probes, advanced to the same model time. Only the listed property differs.</p>
         </div>
-        <label className="pick">Compare uniform tissue with
-          <select value={id} onChange={(e) => setId(e.target.value)}>
-            {CASES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            {currentUsable && <option value="current">Geometry from the Tissue view: {current.name}</option>}
-          </select>
-        </label>
+        <div className="pick"><span>Compare uniform tissue with</span>
+          <Select label="Compare uniform tissue with" value={id} onChange={setId}
+            options={[...CASES.map((c) => [c.id, c.name] as const), ...(currentUsable ? [['current', `Geometry from the Tissue view: ${current.name}`] as const] : [])]} />
+        </div>
         <Choice label="Field" value={field} options={[['u', 'Excitation'], ['activation', 'Activation'], ['coupling', 'Coupling']] as [FieldKind, string][]} onChange={setField} />
         <button onClick={start}>Run again</button>
         <div className="scrub"><input type="range" min={0} max={T_END} step="any" value={frame?.t ?? 0} aria-label="Model time of both fields"

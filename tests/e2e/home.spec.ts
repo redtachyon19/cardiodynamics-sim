@@ -1,4 +1,4 @@
-import { expect, test } from './helpers.ts';
+import { expect, picked, test } from './helpers.ts';
 
 test('the home page leads to each simulation', async ({ page }) => {
   await page.goto('/');
@@ -6,17 +6,17 @@ test('the home page leads to each simulation', async ({ page }) => {
     await page.locator('.cards').getByRole('link', { name: new RegExp(name) }).click();
     await expect(page).toHaveURL(new RegExp(`#/${hash}$`));
     await expect(page.locator('.sims a[aria-current]')).toHaveText(name);
-    await expect(page.getByLabel('Experiment').locator('option:checked')).toHaveText(experiment);
+    await expect(picked(page, 'Experiment')).toHaveText(experiment);
     await page.locator('.brand').click();
   }
 });
 
 test('a home page picture opens its experiment on every visit', async ({ page }) => {
   await page.goto('/#/electricity');
-  await expect(page.getByLabel('Experiment').locator('option:checked')).toHaveText('Planar wave');
+  await expect(picked(page, 'Experiment')).toHaveText('Planar wave');
   await page.locator('.brand').click();
   await page.locator('.cards').getByRole('link', { name: /Electricity/ }).click();
-  await expect(page.getByLabel('Experiment').locator('option:checked')).toHaveText('Spiral reentry');
+  await expect(picked(page, 'Experiment')).toHaveText('Spiral reentry');
 });
 
 test('the home page fits a phone', async ({ browser }) => {

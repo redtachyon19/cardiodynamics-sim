@@ -12,8 +12,12 @@ export const test = base.extend<{ noErrors: void }>({
   }, { auto: true }],
 });
 
-export const more = (p: Page) => p.getByRole('button', { name: 'More', exact: true }).click();
-export const reading = (p: Page, name: string) => p.locator('.reading', { hasText: name }).locator('output').or(p.locator('.readouts div', { hasText: name }).locator('dd'));
+export const picked = (p: Page, label: string) => p.getByRole('combobox', { name: label });
+export async function choose(p: Page, label: string, option: string): Promise<void> {
+  await picked(p, label).click();
+  await p.getByRole('option', { name: option }).click();
+}
+export const reading = (p: Page, name: string) => p.locator('.readouts div', { hasText: name }).locator('dd');
 
 export const drawnFraction = (p: Page, png: Buffer) => p.evaluate(async (b64) => {
   const image = new Image();

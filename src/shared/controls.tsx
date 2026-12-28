@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { Select, type Option } from './Select.tsx';
 
 export function NumberField(p: {
   label: string; hint?: string; value: number; min: number; max: number; step: number; unit?: string;
@@ -49,20 +50,9 @@ export function Choice<T extends string>(p: { label: string; value: T; options: 
   );
 }
 
-export function Pick<T extends string>(p: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
-  return (
-    <label className="field">
-      <span>{p.label}</span>
-      <select value={p.value} onChange={(e) => p.onChange(e.target.value as T)}>
-        {p.options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
-      </select>
-    </label>
-  );
+export function Pick<T extends string>(p: { label: string; value: T; options: readonly Option<T>[]; onChange: (v: T) => void }) {
+  return <div className="field"><span>{p.label}</span><Select {...p} /></div>;
 }
-
-export const Reading = ({ label, value, note }: { label: string; value: ReactNode; note?: string }) => (
-  <div className="field reading" title={note}><span>{label}</span><output>{value}</output></div>
-);
 
 export function Readouts({ items }: { items: [string, ReactNode, string?][] }) {
   return <dl className="readouts">{items.map(([name, value, note]) => <div key={name}><dt title={note}>{name}</dt><dd>{value}</dd></div>)}</dl>;

@@ -3,6 +3,7 @@ import type { ExperimentConfig, Region } from '../model/types.ts';
 import { LIMITS, findProblems } from '../model/validate.ts';
 import { chooseTimestep } from '../model/integrator.ts';
 import { NumberField } from '../../shared/controls.tsx';
+import { Select } from '../../shared/Select.tsx';
 import { fixed } from '../../shared/format.ts';
 
 const RESOLUTIONS = [128, 192, 256, 384];
@@ -68,7 +69,21 @@ export function ApplyBar({ active, draft, setDraft, onApply }: Props & { onApply
   );
 }
 
-export function AdvancedSettings(props: Props) {
+export function Geometry({ draft, setDraft }: Props) {
+  if (!draft.regions.length) return null;
+  return (
+    <ul className="regions">
+      {draft.regions.map((r, i) => (
+        <li key={r.id + i}>
+          <span>{describeRegion(r)}</span>
+          <button className="quiet" aria-label={`Remove ${describeRegion(r)}`} onClick={() => setDraft({ ...draft, regions: draft.regions.filter((_, k) => k !== i) })}>Remove</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ModelSettings(props: Props) {
   const { draft } = props;
   const { patch, s1, setStim, was } = editing(props);
   const h = draft.domain.Lx / draft.grid.nx;
@@ -76,42 +91,22 @@ export function AdvancedSettings(props: Props) {
   const dt = chooseTimestep(draft.time.maxDt, (4 * Dmax) / h ** 2, draft.time.sampleInterval);
   return (
     <>
-      {draft.regions.length > 0 && (
-        <section>
-          <h2>Geometry</h2>
-          <ul className="regions">
-            {draft.regions.map((r, i) => (
-              <li key={r.id + i}>
-                <span>{describeRegion(r)}</span>
-                <button className="quiet" aria-label={`Remove ${describeRegion(r)}`} onClick={() => patch({ regions: draft.regions.filter((_, k) => k !== i) })}>Remove</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <details className="fold">
-        <summary>Advanced</summary>
-        <NumberField label="Threshold parameter a" min={LIMITS.a[0]} max={LIMITS.a[1]} step={0.01} value={draft.model.a} changed={was((c) => c.model.a)}
-          hint="Middle root of the cubic reaction term." onChange={(a) => patch({ model: { ...draft.model, a } })} />
-        <NumberField label="Recovery factor ε₀" min={LIMITS.epsilon0[0]} max={LIMITS.epsilon0[1]} step={0.002} value={draft.model.epsilon0} changed={was((c) => c.model.epsilon0)}
-          hint="Baseline rate of the recovery variable." onChange={(epsilon0) => patch({ model: { ...draft.model, epsilon0 } })} />
-        {s1 && <NumberField label="Stimulus amplitude" min={0.2} max={LIMITS.amplitude[1]} step={0.1} value={s1.amplitude} changed={was((c) => c.stimuli[0]?.amplitude)}
-          hint="Added to du/dt while a pulse is on." onChange={(amplitude) => setStim('S1', { amplitude })} />}
-        <div className={`field ${was((c) => c.grid) ? 'changed' : ''}`}>
-          <label htmlFor="grid">Grid</label>
-          <select id="grid" value={draft.grid.nx} onChange={(e) => {
-            const nx = Number(e.target.value);
-            patch({ grid: { nx, ny: Math.round((nx * draft.domain.Ly) / draft.domain.Lx) } });
-          }}>
-            {[...new Set([...RESOLUTIONS, draft.grid.nx])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} × {Math.round((n * draft.domain.Ly) / draft.domain.Lx)}</option>)}
-          </select>
-          <p className="hint">Spacing h = {h.toFixed(3)}. Coarser grids run faster and are less accurate.</p>
-        </div>
-        <NumberField label="Maximum timestep" min={0.001} max={LIMITS.maxDt[1]} step={0.001} value={draft.time.maxDt} changed={was((c) => c.time.maxDt)}
-          hint={`These settings run at dt = ${fixed(dt.dt, 5)}${dt.limitedBy === 'diffusion' ? ', lowered by the diffusion limit' : ''}.`}
-          onChange={(maxDt) => patch({ time: { ...draft.time, maxDt } })} />
-        <p className="hint">Fixed: k = {draft.model.k}, μ₁ = {draft.model.mu1}, μ₂ = {draft.model.mu2}.</p>
-      </details>
+      <NumberField label="Threshold parameter a" min={LIMITS.a[0]} max={LIMITS.a[1]} step={0.01} value={draft.model.a} changed={was((c) => c.model.a)}
+        hint="Middle root of the cubic reaction term." onChange={(a) => patch({ model: { ...draft.model, a } })} />
+      <NumberField label="Recovery factor ε₀" min={LIMITS.epsilon0[0]} max={LIMITS.epsilon0[1]} step={0.002} value={draft.model.epsilon0} changed={was((c) => c.model.epsilon0)}
+        hint="Baseline rate of the recovery variable." onChange={(epsilon0) => patch({ model: { ...draft.model, epsilon0 } })} />
+      {s1 && <NumberField label="Stimulus amplitude" min={0.2} max={LIMITS.amplitude[1]} step={0.1} value={s1.amplitude} changed={was((c) => c.stimuli[0]?.amplitude)}
+        hint="Added to du/dt while a pulse is on." onChange={(amplitude) => setStim('S1', { amplitude })} />}
+      <div className={`field ${was((c) => c.grid) ? 'changed' : ''}`}>
+        <span>Grid</span>
+        <Select label="Grid" value={String(draft.grid.nx)} options={[...new Set([...RESOLUTIONS, draft.grid.nx])].sort((a, b) => a - b).map((n) => [String(n), `${n} × ${Math.round((n * draft.domain.Ly) / draft.domain.Lx)}`] as const)}
+          onChange={(v) => patch({ grid: { nx: Number(v), ny: Math.round((Number(v) * draft.domain.Ly) / draft.domain.Lx) } })} />
+        <p className="hint">Spacing h = {h.toFixed(3)}. Coarser grids run faster and are less accurate.</p>
+      </div>
+      <NumberField label="Maximum timestep" min={0.001} max={LIMITS.maxDt[1]} step={0.001} value={draft.time.maxDt} changed={was((c) => c.time.maxDt)}
+        hint={`These settings run at dt = ${fixed(dt.dt, 5)}${dt.limitedBy === 'diffusion' ? ', lowered by the diffusion limit' : ''}.`}
+        onChange={(maxDt) => patch({ time: { ...draft.time, maxDt } })} />
+      <p className="hint">Fixed: k = {draft.model.k}, μ₁ = {draft.model.mu1}, μ₂ = {draft.model.mu2}.</p>
     </>
   );
 }

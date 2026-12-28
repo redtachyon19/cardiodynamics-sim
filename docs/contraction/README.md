@@ -24,7 +24,7 @@ To pump blood, the muscle has to pull **together** and then relax together. That
 
 | Part | Meaning |
 |---|---|
-| Colours | The signal, the pull or the fibre length. Choose above the sheet |
+| Colours | The signal, the pull or the fibre length. Choose under *Explore further* |
 | Short lines | The muscle fibres |
 | Dashed square | The sheet at rest |
 | **Shortening** | How much shorter the fibres are now, on average |

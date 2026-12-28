@@ -4,12 +4,13 @@ import { viewSettings, type Tool } from '../state/viewSettings.ts';
 import type { ExperimentConfig, Shape } from '../model/types.ts';
 import { PRESETS } from '../model/presets/index.ts';
 import { pulseOnsets } from '../model/stimuli.ts';
-import { AdvancedSettings, ApplyBar, ExperimentFields } from '../components/ExperimentPanel.tsx';
+import { ApplyBar, ExperimentFields, Geometry, ModelSettings } from '../components/ExperimentPanel.tsx';
 import { ExportMenu } from '../components/ExportMenu.tsx';
 import { TissueView } from '../components/TissueView.tsx';
 import { TraceChart, type ChartMark } from '../../shared/TraceChart.tsx';
-import { ExperimentPicker, SpeedPick, Workspace } from '../../shared/Workspace.tsx';
-import { Choice, NumberField, Reading, Readouts } from '../../shared/controls.tsx';
+import { Cells, ExperimentPicker, SpeedPick, Workspace } from '../../shared/Workspace.tsx';
+import { Choice, NumberField, Readouts } from '../../shared/controls.tsx';
+import { wantsMotion } from '../../shared/simClient.ts';
 import { fixed, percent } from '../../shared/format.ts';
 import { HOT, INK, PROBE_COLORS } from '../../shared/theme.ts';
 import type { FieldKind, Overlays } from '../rendering/fieldRenderer.ts';
@@ -74,7 +75,6 @@ export function Tissue({ ctrl, s }: { ctrl: LabController; s: LabState }) {
   const shownT = s.replay ?? s.t, end = s.tEnd || 1;
   const preset = PRESETS.some((p) => p.id === config.id);
   const editing = { active: config, draft, setDraft };
-  const interval = s.metrics.find((m) => m.id === 'A')?.interval;
 
   return (
     <Workspace title={`Tissue laboratory: ${config.name}`}
@@ -101,34 +101,26 @@ export function Tissue({ ctrl, s }: { ctrl: LabController; s: LabState }) {
         <ApplyBar {...editing} onApply={apply} />
       </>}
       experiment={<ExperimentPicker value={config.id} summary={config.summary}
-        options={[...(preset ? [] : [[config.id, config.name] as const]), ...PRESETS.map((p) => [p.id, p.name] as const)]}
+        options={[...(preset ? [] : [[config.id, config.name, config.summary] as const]), ...PRESETS.map((p) => [p.id, p.name, p.summary] as const)]}
         onChange={(id) => { const p = PRESETS.find((q) => q.id === id); if (p) ctrl.load(structuredClone(p), true); }} />}
-      fields={<>
-        <ExperimentFields {...editing} />
-        <Reading label="Excited now" value={percent(s.excited)} note="Share of tissue cells with u at or above the threshold right now" />
-        <Reading label="Between beats" value={fixed(interval, 1)} note="Model time between the last two waves at probe A. For a spiral, this is one turn." />
-      </>}
-      more={<More ctrl={ctrl} s={s} config={config} running={running} dead={dead}><AdvancedSettings {...editing} /></More>}>
+      fields={<ExperimentFields {...editing} />}
+      explore={<Explore ctrl={ctrl} s={s} running={running} dead={dead} editing={editing} />}>
       <div className="figure">
-        <TissueView ctrl={ctrl} s={s} onGeometry={addRegion} />
-        <div className="notes">
-          <Choice label="View" value={view.surface ? '3d' : 'flat'} options={[['flat', 'Flat'], ['3d', '3D']] as const}
-            onChange={(v) => viewSettings.set(v === '3d' ? { surface: true, field: 'u' } : { surface: false })} />
-          {!view.surface && view.field === 'u' && (
-            <ul className="key names">
+        <div className="viewbar">
+          <div className="switch"><Choice label="View" value={view.surface ? '3d' : 'flat'} options={[['flat', 'Flat'], ['3d', '3D']] as const}
+            onChange={(v) => viewSettings.set(v === '3d' ? { surface: true, field: 'u' } : { surface: false })} /></div>
+          {view.tool !== 'inspect' && !view.surface ? (
+            <p className="using">{TOOLS.find(([id]) => id === view.tool)![2]}<button onClick={() => viewSettings.set({ tool: 'inspect' })}>Done</button></p>
+          ) : !view.surface && view.field === 'u' && (
+            <ul className="names">
               <li><i style={{ background: HOT }} />excited</li>
               <li><i style={{ background: '#235062' }} />recovering</li>
               <li><i className="dash" />earlier wave</li>
               {ctrl.tipPath.length > 0 && <li><i style={{ background: '#C4E6F3', height: 2 }} />path of the tip</li>}
             </ul>
           )}
-          {!view.surface && (
-            <div className="tools">
-              <Choice label="On the sheet" value={view.tool} options={TOOLS.map(([id, l]) => [id, l] as const)} onChange={(tool) => viewSettings.set({ tool })} />
-              <p className="hint">{TOOLS.find(([id]) => id === view.tool)![2]}</p>
-            </div>
-          )}
         </div>
+        <TissueView ctrl={ctrl} s={s} onGeometry={addRegion} />
       </div>
       <Signals ctrl={ctrl} s={s} config={config} />
     </Workspace>
@@ -174,68 +166,85 @@ function Signals({ ctrl, s, config }: { ctrl: LabController; s: LabState; config
   );
 }
 
-function More({ ctrl, s, config, running, dead, children }: { ctrl: LabController; s: LabState; config: ExperimentConfig; running: boolean; dead: boolean; children: React.ReactNode }) {
+type Editing = { active: ExperimentConfig; draft: ExperimentConfig; setDraft: (c: ExperimentConfig) => void };
+
+function Explore({ ctrl, s, running, dead, editing }: { ctrl: LabController; s: LabState; running: boolean; dead: boolean; editing: Editing }) {
   const view = useSyncExternalStore(viewSettings.subscribe, viewSettings.get);
-  const { marks, common } = useChart(ctrl, s, config);
+  const { marks, common } = useChart(ctrl, s, editing.active);
   const { run, lead } = s;
   const { dt } = run!.policy;
   const slots = slotsOf(s), T = ctrl.traces;
+  const pick = (tool: Tool) => {
+    viewSettings.set({ tool, surface: false });
+    if (tool !== 'inspect') scrollTo({ top: 0, behavior: wantsMotion() ? 'smooth' : 'auto' });
+  };
   return (
     <>
-      <section className="row">
-        <button disabled={dead || running} onClick={() => ctrl.step(1)} title={`Advance one timestep, dt = ${fixed(dt, 5)}`}>+1 step</button>
-        <button disabled={dead || running} onClick={() => ctrl.step(Math.round(1 / dt))} title={`Advance ${Math.round(1 / dt)} timesteps`}>+1.0</button>
-        <SpeedPick value={s.speed} speeds={[1, 4, 8, 16]} onChange={(v) => ctrl.setSpeed(v)} />
-      </section>
-      <section className="choices">
-        <Choice label="Show" value={view.field} options={FIELDS} onChange={(field) => viewSettings.set({ surface: false, field })} />
+      <Cells title="Explore further">
+        <section>
+          <Choice label="Draw on the sheet" value={view.tool} options={TOOLS.map(([id, l]) => [id, l] as const)} onChange={pick} />
+          <Geometry {...editing} />
+        </section>
+        <Choice label="Colour shows" value={view.field} options={FIELDS} onChange={(field) => viewSettings.set({ surface: false, field })} />
+        <section><h3>Numbers</h3><Readouts items={[
+          ['Excited now', percent(s.excited), 'Share of tissue cells with u at or above the threshold right now'],
+          ['Activated', percent(s.activated), 'Share of tissue cells activated at least once'],
+          ['Between beats', fixed(s.metrics.find((m) => m.id === 'A')?.interval, 1), 'Model time between the last two waves at probe A. For a spiral, this is one turn.'],
+          ['Speed A→B', fixed(s.velocity.value, 3), s.velocity.reason ?? 'x-separation of probes A and B divided by their activation delay. Valid for a front moving along x.'],
+        ]} /></section>
+        <section>
+          <h3>Playback</h3>
+          <SpeedPick value={s.speed} speeds={[1, 4, 8, 16]} onChange={(v) => ctrl.setSpeed(v)} />
+          <button disabled={dead || running} onClick={() => ctrl.step(1)} title={`Pause first. Advances one timestep, dt = ${fixed(dt, 5)}`}>One step</button>
+          <button disabled={dead || running} onClick={() => ctrl.step(Math.round(1 / dt))} title={`Pause first. Advances ${Math.round(1 / dt)} timesteps`}>Forward 1.0</button>
+        </section>
+        <ExportMenu ctrl={ctrl} s={s} />
+      </Cells>
+      <Cells title="Fine tuning">
         <fieldset className="choice checks">
           <legend>Layers</legend>
           {LAYERS.map(([k, label]) => (
             <label key={k}><input type="checkbox" checked={view.overlays[k]} onChange={(e) => viewSettings.set({ overlays: { ...view.overlays, [k]: e.target.checked } })} />{label}</label>
           ))}
         </fieldset>
-      </section>
-      <Readouts items={[
-        ['Activated', percent(s.activated), 'Share of tissue cells activated at least once'],
-        ['Speed A→B', fixed(s.velocity.value, 3), s.velocity.reason ?? 'x-separation of probes A and B divided by their activation delay. Valid for a front moving along x.'],
-        ['dt, h', `${dt.toPrecision(2)}, ${run!.grid.h.toPrecision(3)}`, 'Timestep, grid spacing'],
-        ['Time per second', running && s.modelRate > 0 ? <>{fixed(s.modelRate, 1)}{s.speed !== null && s.modelRate < 0.85 * s.speed && <small title="The solver is running as fast as this device allows at this resolution"> of {s.speed}</small>}</> : '–', 'Achieved model time per second'],
-      ]} />
-      <section className="plot">
-        <h2>Probes</h2>
-        <table className="probe-table">
-          <thead><tr><th>Probe</th><th>u</th><th>v</th><th title="First upward threshold crossing">Activated</th><th title="Model APD90 of the latest complete action potential">APD90</th><th><span className="sr">Remove</span></th></tr></thead>
-          <tbody>
-            {slots.map((q) => {
-              const p = s.probes.find((r) => r.id === 'ABCD'[q])!;
-              const m = s.metrics.find((r) => r.id === p.id);
-              return (
-                <tr key={p.id}>
-                  <th scope="row" title={`x ${p.x}, y ${p.y}`}><i className="swatch" style={{ background: PROBE_COLORS[q] }} />{p.id}</th>
-                  <td>{fixed(T[3 + 2 * q]?.at(-1), 3)}</td><td>{fixed(T[4 + 2 * q]?.at(-1), 3)}</td>
-                  <td>{fixed(m?.activation)}</td>
-                  <td>{m?.last?.apd90 != null ? fixed(m.last.apd90, 1) : m?.last?.status === 'pending' ? 'pending' : '–'}</td>
-                  <td><button className="quiet" aria-label={`Remove probe ${p.id}`} onClick={() => ctrl.setProbes(s.probes.filter((r) => r.id !== p.id))}>×</button></td>
-                </tr>
-              );
-            })}
-            {!s.probes.length && <tr><td colSpan={6} className="empty">No probes. Use Add probe beside the sheet.</td></tr>}
-          </tbody>
-        </table>
-        <p className="hint">Recovery v at each probe</p>
-        <div className="chart-box"><TraceChart {...common} ariaLabel="Recovery v at each probe against model time" series={slots.map((q) => ({ label: `Probe ${'ABCD'[q]}`, color: PROBE_COLORS[q] }))}
-          getData={() => [ctrl.traces[0], ...slots.map((q) => ctrl.traces[4 + 2 * q])]} yRange={[-0.1, 2.4]} marks={marks} /></div>
-      </section>
-      {children}
-      {lead && (
-        <details className="fold">
-          <summary>Virtual lead</summary>
-          <NumberField label="Electrode height" min={1} max={40} step={1} value={lead.a.z} hint="Model length above the sheet. Turn on the Lead electrodes layer to drag − and +. The signal restarts."
-            onChange={(z) => ctrl.setLead({ a: { ...lead.a, z }, b: { ...lead.b, z } })} />
-        </details>
-      )}
-      <ExportMenu ctrl={ctrl} s={s} />
+        <section className="plot wide">
+          <h3>Probes</h3>
+          <table className="probe-table">
+            <thead><tr><th>Probe</th><th>u</th><th>v</th><th title="First upward threshold crossing">Activated</th><th title="Model APD90 of the latest complete action potential">APD90</th><th><span className="sr">Remove</span></th></tr></thead>
+            <tbody>
+              {slots.map((q) => {
+                const p = s.probes.find((r) => r.id === 'ABCD'[q])!;
+                const m = s.metrics.find((r) => r.id === p.id);
+                return (
+                  <tr key={p.id}>
+                    <th scope="row" title={`x ${p.x}, y ${p.y}`}><i className="swatch" style={{ background: PROBE_COLORS[q] }} />{p.id}</th>
+                    <td>{fixed(T[3 + 2 * q]?.at(-1), 3)}</td><td>{fixed(T[4 + 2 * q]?.at(-1), 3)}</td>
+                    <td>{fixed(m?.activation)}</td>
+                    <td>{m?.last?.apd90 != null ? fixed(m.last.apd90, 1) : m?.last?.status === 'pending' ? 'pending' : '–'}</td>
+                    <td><button className="quiet" aria-label={`Remove probe ${p.id}`} onClick={() => ctrl.setProbes(s.probes.filter((r) => r.id !== p.id))}>×</button></td>
+                  </tr>
+                );
+              })}
+              {!s.probes.length && <tr><td colSpan={6} className="empty">No probes. Use Add probe above.</td></tr>}
+            </tbody>
+          </table>
+          <p className="hint">Recovery v at each probe</p>
+          <div className="chart-box"><TraceChart {...common} ariaLabel="Recovery v at each probe against model time" series={slots.map((q) => ({ label: `Probe ${'ABCD'[q]}`, color: PROBE_COLORS[q] }))}
+            getData={() => [ctrl.traces[0], ...slots.map((q) => ctrl.traces[4 + 2 * q])]} yRange={[-0.1, 2.4]} marks={marks} /></div>
+          </section>
+        <section className="wide">
+          <h3>Model</h3>
+          <div className="settings">
+            <ModelSettings {...editing} />
+            {lead && <NumberField label="Electrode height" min={1} max={40} step={1} value={lead.a.z} hint="For the virtual lead. Turn on the Lead electrodes layer to drag − and +."
+              onChange={(z) => ctrl.setLead({ a: { ...lead.a, z }, b: { ...lead.b, z } })} />}
+          </div>
+          <Readouts items={[
+            ['Timestep, spacing', `${dt.toPrecision(2)}, ${run!.grid.h.toPrecision(3)}`, 'dt and h of this run'],
+            ['Time per second', running && s.modelRate > 0 ? <>{fixed(s.modelRate, 1)}{s.speed !== null && s.modelRate < 0.85 * s.speed && <small title="The solver is running as fast as this device allows at this resolution"> of {s.speed}</small>}</> : '–', 'Achieved model time per second'],
+          ]} />
+        </section>
+      </Cells>
     </>
   );
 }

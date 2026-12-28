@@ -55,11 +55,11 @@ export function ExportMenu({ ctrl, s }: { ctrl: LabController; s: LabState }) {
     ['Run summary', 'JSON, metrics and events', () => download(`${base}-summary.json`, JSON.stringify(ctrl.summary(), null, 2))],
   ];
   return (
-    <details className="fold">
-      <summary>Export</summary>
+    <section>
+      <h3>Export</h3>
       <div className="list">
-        {items.map(([name, note, act]) => <button key={name} disabled={!run} onClick={act}><b>{name}</b><small>{note}</small></button>)}
-        <button onClick={() => file.current?.click()}><b>Open a recipe…</b><small>JSON exported from this lab</small></button>
+        {items.map(([name, note, act]) => <button key={name} title={note} disabled={!run} onClick={act}>{name}</button>)}
+        <button title="JSON exported from this lab" onClick={() => file.current?.click()}>Open a recipe…</button>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Recipe file" onChange={async (e) => {
           const f = e.target.files?.[0];
           e.target.value = '';
@@ -67,6 +67,6 @@ export function ExportMenu({ ctrl, s }: { ctrl: LabController; s: LabState }) {
           try { ctrl.load(parseConfig(await f.text())); } catch (err) { ctrl.notice(`Could not open ${f.name}. ${(err as Error).message}`); }
         }} />
       </div>
-    </details>
+    </section>
   );
 }

@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { drawnFraction, expect, more, test, type Page } from './helpers.ts';
+import { drawnFraction, expect, choose, picked, test, type Page } from './helpers.ts';
 
 const time = async (p: Page) => Number(await p.locator('.transport .clock b').innerText());
 const field = (p: Page) => p.getByRole('application', { name: /percent of tissue/ });
 const button = (p: Page, name: string | RegExp) => p.locator('.lab').getByRole('button', { name, exact: typeof name === 'string' });
 
 async function at(p: Page, x: number, y: number, L = 51.2) {
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(() => p.evaluate(() => scrollY)).toBe(0);
   const b = (await field(p).boundingBox())!;
   const probe = async (fx: number, fy: number) => {
     const px = b.x + b.width * fx, py = b.y + b.height * fy;
@@ -23,14 +25,13 @@ async function at(p: Page, x: number, y: number, L = 51.2) {
 
 test('starts, pauses, steps and resets without inventing time', async ({ page }) => {
   await page.goto('/#/electricity');
-  await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(2);
   await button(page, 'Pause').click();
   await expect(page.locator('.status')).toHaveText('Paused');
   const t = await time(page);
   await page.waitForTimeout(400);
   expect(await time(page)).toBe(t);
-  await button(page, '+1.0').click();
+  await button(page, 'Forward 1.0').click();
   await expect.poll(() => time(page)).toBeCloseTo(t + 1, 1);
   await button(page, 'Reset').click();
   await expect.poll(() => time(page)).toBe(0);
@@ -39,23 +40,20 @@ test('starts, pauses, steps and resets without inventing time', async ({ page })
 
 test('measures the default planar wave', async ({ page }) => {
   await page.goto('/#/electricity');
-  await more(page);
-  await page.selectOption('.speed select', 'max');
+  await choose(page, 'Speed', 'Max');
   const speed = page.locator('.readouts div', { hasText: 'Speed' }).locator('dd');
   await expect(speed).toHaveText('1.579', { timeout: 30_000 });
 });
 
 test('gives no planar speed across an obstacle', async ({ page }) => {
   await page.goto('/#/electricity/tissue/obstacle');
-  await more(page);
-  await page.selectOption('.speed select', 'max');
+  await choose(page, 'Speed', 'Max');
   await expect(page.locator('.probe-table tbody tr').nth(1).locator('td').nth(2)).toHaveText(/^2\d\./, { timeout: 30_000 });
   await expect(page.locator('.readouts div', { hasText: 'Speed' }).locator('dd')).toHaveText('–');
 });
 
 test('field, tooltip and probes share one coordinate system', async ({ page }) => {
   await page.goto('/#/electricity/tissue/obstacle');
-  await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(1);
   await button(page, 'Pause').click();
   const centre = await at(page, 25.6, 25.6);
@@ -74,7 +72,6 @@ test('field, tooltip and probes share one coordinate system', async ({ page }) =
 
 test('dragging a probe moves it', async ({ page }) => {
   await page.goto('/#/electricity');
-  await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(0.5);
   await button(page, 'Pause').click();
   const from = await at(page, 12.8, 25.6), to = await at(page, 20, 40);
@@ -87,32 +84,30 @@ test('dragging a probe moves it', async ({ page }) => {
 
 test('a click stimulus excites resting tissue', async ({ page }) => {
   await page.goto('/#/electricity');
-  await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(1);
   await button(page, 'Pause').click();
   await page.getByRole('radio', { name: 'Stimulate', exact: true }).click();
   const p = await at(page, 40, 12);
   await page.mouse.click(p.px, p.py);
-  for (let i = 0; i < 3; i++) await button(page, '+1.0').click();
+  for (let i = 0; i < 3; i++) await button(page, 'Forward 1.0').click();
   await page.getByRole('radio', { name: 'Inspect', exact: true }).click();
-  await page.mouse.move(p.px + 1, p.py);
+  const again = await at(page, 40, 12);
+  await page.mouse.move(again.px + 1, again.py);
   await expect(page.locator('.tip')).toContainText(/First activated/);
 });
 
 test('edits apply as a new run; invalid values are refused', async ({ page }) => {
   await page.goto('/#/electricity');
-  await more(page);
   const D = page.getByRole('spinbutton', { name: 'Coupling, exact value' });
   await D.fill('9');
   await expect(D).toHaveAttribute('aria-invalid', 'true');
   await D.fill('2');
   await page.getByRole('button', { name: 'Apply and run' }).click();
-  await expect(page.locator('.readouts div', { hasText: 'dt, h' }).locator('dd')).toHaveText('0.0040, 0.200');
+  await expect(page.locator('.readouts div', { hasText: 'Timestep, spacing' }).locator('dd')).toHaveText('0.0040, 0.200');
 });
 
 test('drawing an obstacle restarts with that geometry', async ({ page }) => {
   await page.goto('/#/electricity');
-  await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(1);
   await page.getByRole('radio', { name: 'Obstacle', exact: true }).click();
   const a = await at(page, 26, 10), b = await at(page, 30, 10);
@@ -128,16 +123,13 @@ test('drawing an obstacle restarts with that geometry', async ({ page }) => {
 
 test('fields, 3D surface and stored frames', async ({ page }) => {
   await page.goto('/#/electricity');
-  await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(5);
   await button(page, 'Pause').click();
   for (const f of ['Recovery', 'Activation', 'Coupling', 'Excitation']) await page.getByRole('radio', { name: f, exact: true }).click();
-  await button(page, 'Less').click();
   await page.getByRole('radio', { name: '3D', exact: true }).click();
   await page.waitForTimeout(300);
   const surface = await page.getByRole('application', { name: /Height surface/ }).screenshot();
   expect(await drawnFraction(page, surface)).toBeGreaterThan(0.1);
-  await more(page);
   await page.getByRole('radio', { name: 'Excitation', exact: true }).click();
   const t = await time(page);
   await page.locator('.scrub input').evaluate((el: HTMLInputElement) => {
@@ -151,10 +143,8 @@ test('fields, 3D surface and stored frames', async ({ page }) => {
 
 test('exports and re-imports', async ({ page }) => {
   await page.goto('/#/electricity/tissue/slow-region');
-  await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(2);
   await button(page, 'Pause').click();
-  await page.getByText('Export', { exact: true }).click();
   const save = async (name: RegExp) => {
     const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()]);
     return { name: d.suggestedFilename(), path: (await d.path())! };
@@ -178,6 +168,22 @@ test('exports and re-imports', async ({ page }) => {
   await expect(page.locator('.experiment')).toContainText('My recipe');
   await page.setInputFiles('input[type=file]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"D":1}') });
   await expect(page.getByRole('alert')).toContainText('Could not open bad.json');
+});
+
+test('the experiment menu works with the keyboard', async ({ page }) => {
+  await page.goto('/#/electricity');
+  const menu = picked(page, 'Experiment');
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('option')).toHaveCount(8);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(menu).toHaveText('Planar wave');
+  await page.keyboard.type('spi');
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveText('Spiral reentry');
+  await expect(page.locator('.experiment > p')).toContainText('second stimulus');
 });
 
 test('keyboard operation', async ({ page }) => {
@@ -222,7 +228,8 @@ test('narrow screens: field first, no horizontal scrolling', async ({ browser })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0);
   }
   await page.goto('/#/electricity');
-  const [stage, panel] = [await page.locator('.stage').boundingBox(), await page.locator('.block').boundingBox()];
-  expect(stage!.y).toBeLessThan(panel!.y);
+  const top = async (name: string) => (await page.locator(name).boundingBox())!.y;
+  expect(await top('.experiment')).toBeLessThan(await top('.stage'));
+  expect(await top('.stage')).toBeLessThan(await top('.fields'));
   await page.close();
 });

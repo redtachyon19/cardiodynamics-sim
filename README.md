@@ -12,8 +12,6 @@ A heartbeat is a chain. An electrical signal spreads through the heart muscle, t
 | **Contraction** | How does the signal make muscle shorten? | Nonlinear elasticity |
 | **Blood flow** | What happens to blood in a narrowed artery? | Navier–Stokes |
 
-![The three simulations running: a spiral wave, a muscle sheet contracting, and blood pulsing through a narrowed artery](docs/images/demo.gif)
-
 Nothing on screen is a recording. Every picture, curve and number comes from equations being solved while you watch.
 
 > These are teaching models in simplified units. They are not medical tools, and the three tabs are separate models, not one connected heart.
@@ -45,7 +43,7 @@ Open the address it prints. There is no account, server or database.
 
 Heart muscle cells pass an electrical signal to their neighbours, a bit like a row of falling dominoes that stand themselves back up. While a cell is standing back up it cannot fall again. That short pause normally keeps the signal moving one way. When it fails, the signal can curl into a **spiral** that keeps re-exciting the tissue, the pattern behind some dangerous heart rhythms.
 
-![A spiral wave in the Electricity tab](docs/electricity/images/tissue.png)
+![A spiral wave turning in the Electricity tab](docs/images/electricity.gif)
 
 **What you can do**
 
@@ -68,7 +66,7 @@ When the signal arrives, muscle fibres pull. The sheet gets shorter along its fi
 | A wave crossing the sheet | 2.8% |
 | A spiral | 0.9% |
 
-![A spiral wave deforming the muscle sheet](docs/contraction/images/spiral.png)
+![Waves squeezing the muscle sheet in the Contraction tab](docs/images/contraction.gif)
 
 **What you can do**
 
@@ -92,7 +90,7 @@ Blood flows through an artery that you can narrow. The same blood has to pass th
 
 Pressure loss and force are compared with the healthy artery, speed with its average.
 
-![Blood flowing through a narrowed artery](docs/blood-flow/images/severe.png)
+![Blood pulsing through a narrowed artery in the Blood flow tab](docs/images/blood-flow.gif)
 
 **What you can do**
 
@@ -158,7 +156,7 @@ More detail: [docs/architecture.md](docs/architecture.md)
 | `npm run benchmark` | Measure solver speed |
 | `npm run report` | Rebuild the accuracy reports from the measured numbers |
 | `npm run screenshots` | Retake the images in `docs/` (needs `npm run preview` running) |
-| `npm run demo` | Remake the GIF at the top of this page (needs `npm run preview` running, and ffmpeg) |
+| `npm run demo` | Remake the three GIFs on this page (needs `npm run preview` running, and ffmpeg) |
 | `npm run reference:electricity`<br>`npm run reference:contraction`<br>`npm run reference:blood-flow` | Recompute the Python references (first: `pip install -r scripts/requirements.txt`) |
 
 ## Deploy

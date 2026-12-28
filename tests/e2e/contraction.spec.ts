@@ -1,18 +1,17 @@
-import { drawnFraction, expect, more, reading as readout, test, type Page } from './helpers.ts';
+import { drawnFraction, expect, choose, reading as readout, test, type Page } from './helpers.ts';
 
 const time = async (p: Page) => Number(await p.locator('.transport .clock b').innerText());
 const button = (p: Page, name: string) => p.locator('.lab').getByRole('button', { name, exact: true });
 
 test('runs, draws the sheet, pauses and resets', async ({ page }) => {
   await page.goto('/#/contraction');
-  await more(page);
   await expect.poll(() => time(page)).toBeGreaterThan(4);
   await button(page, 'Pause').click();
   await expect(page.locator('.status')).toHaveText('Paused');
   const t = await time(page);
   expect(Number.parseFloat(await readout(page, 'Shortening').innerText())).toBeGreaterThan(0.3);
   expect(await drawnFraction(page, await page.locator('.sim-canvas').screenshot())).toBeGreaterThan(0.05);
-  await button(page, 'Step').click();
+  await button(page, 'One step').click();
   await expect.poll(() => time(page)).toBeGreaterThan(t);
   await button(page, 'Reset').click();
   await expect.poll(() => time(page)).toBe(0);
@@ -21,9 +20,8 @@ test('runs, draws the sheet, pauses and resets', async ({ page }) => {
 
 test('held at both ends it pulls instead of shortening', async ({ page }) => {
   await page.goto('/#/contraction/simulation/together');
-  await more(page);
   await expect(readout(page, 'Pull on ends')).toHaveText('–');
-  await page.getByLabel('Held at').selectOption('Both ends');
+  await choose(page, 'Held at', 'Both ends');
   await expect.poll(() => time(page)).toBeGreaterThan(10);
   await button(page, 'Pause').click();
   await expect(readout(page, 'Shortening')).toHaveText(/^-?0\.0%$/);
