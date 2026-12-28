@@ -2,6 +2,8 @@
 
 Three simulations of how a heart works, running live in your browser.
 
+**[Open the live site](https://cardiodynamics-sim.ishanvemireddy.com/)**
+
 A heartbeat is a chain. An electrical signal spreads through the heart muscle, the signal makes the muscle squeeze, and the squeeze pushes blood through the body. This project has one tab for each link:
 
 | Tab | The question it answers | Physics |
